@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- design tokens ---------- */
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --surface-2: #f0efe9;
+  --border: #e7e5de;
+  --text: #121212;
+  --muted: #5f5e5a;
+  --subtle: #8a8983;
+
+  --brand: #0e7c86;
+  --brand-strong: #0a5f67;
+  --brand-soft: #e3f3f4;
+
+  /* category colours: one colour per feature so users recognise it everywhere */
+  --c-stay: #0e9384;
+  --c-bus: #6d4aff;
+  --c-food: #f0631c;
+  --c-home: #e0336e;
+  --c-place: #0b84d6;
+  --c-shop: #d4a005;
+  --c-plan: #16a34a;
+
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #dc2626;
+
+  --shadow-card: 0 1px 2px rgb(16 16 16 / 0.04), 0 6px 24px rgb(16 16 16 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(16 16 16 / 0.05), 0 16px 40px rgb(16 16 16 / 0.1);
+}
+
+.dark {
+  --bg: #131209;
+  --surface: #1f1f1f;
+  --surface-2: #272727;
+  --border: #313131;
+  --text: #f4f4f2;
+  --muted: #b3b2ac;
+  --subtle: #85847e;
+
+  --brand: #2bb3bd;
+  --brand-strong: #5ccbd3;
+  --brand-soft: #16323a;
+
+  --c-stay: #2dd4bf;
+  --c-bus: #9b85ff;
+  --c-food: #ff8a4c;
+  --c-home: #ff6b9a;
+  --c-place: #4cb4ff;
+  --c-shop: #f5c43b;
+  --c-plan: #4ade80;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 6px 24px rgb(0 0 0 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.45), 0 16px 40px rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-stay: var(--c-stay);
+  --color-bus: var(--c-bus);
+  --color-food: var(--c-food);
+  --color-home: var(--c-home);
+  --color-place: var(--c-place);
+  --color-shop: var(--c-shop);
+  --color-plan: var(--c-plan);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-manrope), var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+  --shadow-card: var(--shadow-card);
+  --shadow-lift: var(--shadow-lift);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- text styles (named, from the type scale only) ---------- */
+@utility heading-1 { font-size: 3.75rem; line-height: 1; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+@utility heading-2 { font-size: 3rem; line-height: 1; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+@utility heading-3 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 600; letter-spacing: -0.015em; text-wrap: balance; }
+@utility heading-4 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+@utility heading-5 { font-size: 1.5rem; line-height: 2rem; font-weight: 600; text-wrap: balance; }
+@utility heading-6 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; text-wrap: balance; }
+@utility title-1 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 500; }
+@utility title-2 { font-size: 1.125rem; line-height: 1.75rem; font-weight: 500; }
+@utility title-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; }
+@utility title-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility title-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+@utility body-1 { font-size: 1rem; line-height: 1.5rem; font-weight: 600; text-wrap: pretty; }
+@utility body-2 { font-size: 1rem; line-height: 1.5rem; font-weight: 500; text-wrap: pretty; }
+@utility body-3 { font-size: 1rem; line-height: 1.5rem; font-weight: 400; text-wrap: pretty; }
+@utility body-4 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; text-wrap: pretty; }
+@utility body-5 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; text-wrap: pretty; }
+@utility body-6 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; text-wrap: pretty; }
+@utility button-lg { font-size: 1.125rem; line-height: 1.75rem; font-weight: 600; }
+@utility button-md { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }
+@utility button-sm { font-size: 0.875rem; line-height: 1.25rem; font-weight: 600; }
+@utility button-xsm { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+@utility caption-1 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; }
+@utility caption-2 { font-size: 0.875rem; line-height: 1.25rem; font-weight: 400; }
+@utility caption-3 { font-size: 0.75rem; line-height: 1rem; font-weight: 600; }
+@utility caption-4 { font-size: 0.75rem; line-height: 1rem; font-weight: 500; }
+@utility caption-5 { font-size: 0.75rem; line-height: 1rem; font-weight: 400; }
+
+/* hero heading: text gradient only, never on backgrounds */
+@utility hero-gradient {
+  background-image: linear-gradient(90deg, #000000, #666666);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.dark .hero-gradient { background-image: linear-gradient(90deg, #ffffff, #9b9b9b); }
+
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+@utility lift {
+  transition: transform 500ms var(--ease-out-soft), box-shadow 500ms var(--ease-out-soft);
+  &:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+  &:active { transform: translateY(1px) scale(0.99); }
+}
+
+@utility container-page { width: 100%; max-width: 80rem; margin-inline: auto; padding-inline: 1rem; @media (width >= 40rem) { padding-inline: 1.5rem; } @media (width >= 64rem) { padding-inline: 2rem; } }
+
+@utility skeleton {
+  background: var(--surface-2);
+  border-radius: 0.75rem;
+  animation: pulse-soft 1.6s var(--ease-out-soft) infinite;
+}
+
+@keyframes pulse-soft { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--brand); color: white; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 0.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+.leaflet-container { font-family: var(--font-sans); border-radius: 1rem; }
