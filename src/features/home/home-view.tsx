@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "motion/react";
 import { ArrowRight, Bed, Bus, BowlFood, CookingPot, GlobeHemisphereEast, MapTrifold, Path, Sparkle, Storefront } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import type { TKey } from "@/lib/i18n/dictionary";
@@ -9,11 +8,9 @@ import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal, SectionHeader, tones, type Tone } from "@/components/ui/misc";
 import { CardGridSkeleton, DestinationCard, DishCard, HotelCard } from "@/components/shared/cards";
-import { PlanForm } from "../plan/plan-form";
 import { useDestinations, useHotels, useTodayDishes } from "../queries";
+import { Hero } from "./hero";
 import { Tagline } from "./tagline";
-
-const ease = [0.22, 1, 0.36, 1] as const;
 
 const categories: { href: string; key: string; icon: typeof Bus; tone: Tone }[] = [
   { href: "/bus", key: "bus", icon: Bus, tone: "bus" },
@@ -31,44 +28,10 @@ export function HomeView() {
   const destinations = useDestinations({ isFeatured: true, limit: 6 });
   const hotels = useHotels({ sortBy: "value", limit: 3 });
   const dishes = useTodayDishes({ limit: 3 });
-  const titleLines = t("home.title").split("\n");
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden pt-36 pb-16 sm:pt-44">
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px]">
-          <div className="absolute top-24 left-[8%] size-72 rounded-full bg-bus/20 blur-3xl" />
-          <div className="absolute top-10 right-[10%] size-80 rounded-full bg-food/20 blur-3xl" />
-          <div className="absolute top-72 left-[40%] size-72 rounded-full bg-stay/20 blur-3xl" />
-        </div>
-        <div className="container-page flex flex-col items-center gap-8 text-center">
-          <motion.span initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1 caption-4 text-muted backdrop-blur">
-            <span className="size-1.5 rounded-full bg-plan" />
-            {t("home.eyebrow")}
-          </motion.span>
-          <motion.h1 initial={{ opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.05, ease }} className="hero-gradient heading-3 max-w-[680px] sm:heading-1">
-            {titleLines.map((line, i) => (
-              <span key={i} className="block">
-                {line}
-              </span>
-            ))}
-          </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.12, ease }} className="max-w-xl body-3 text-muted">
-            {t("home.subtitle")}
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease }} className="w-full max-w-5xl">
-            <PlanForm />
-          </motion.div>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.35 }}>
-            <Link href="/assistant" className="group inline-flex items-center gap-2 caption-1 text-muted hover:text-ink">
-              <Sparkle className="size-4 text-plan" weight="fill" />
-              {t("home.askAssistant")}
-              <ArrowRight className="size-3.5 transition-transform duration-500 ease-out-soft group-hover:translate-x-1" />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+      <Hero />
 
       {/* Categories */}
       <section className="container-page py-12" aria-labelledby="cat-title">
