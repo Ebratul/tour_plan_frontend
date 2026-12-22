@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, Bus, CalendarCheck, MapPin, Storefront, Ticket, Wallet } from "@phosphor-icons/react";
+import { ArrowLeft, CalendarCheck, MapPin, Storefront, Ticket, Wallet, Compass } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import type { Destination } from "@/lib/types";
 import { ButtonLink } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Photo } from "@/components/shared/media";
 import { QueryError } from "@/components/shared/query-state";
 import { MapView, type MapPoint } from "@/components/map";
 import { useDetail } from "../queries";
+import { ReviewsSection } from "../reviews/reviews-section";
 
 export function DestinationDetail({ slug }: { slug: string }) {
   const { t, l, money } = useI18n();
@@ -63,8 +64,8 @@ export function DestinationDetail({ slug }: { slug: string }) {
           <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-shop/15 text-shop"><Wallet className="size-6" weight="duotone" /></span>
           <div><p className="caption-4 text-subtle">{t("dest.budget")}</p><p className="title-3 text-ink">{money(d.avgBudgetPerDay)}</p></div>
         </div>
-        <ButtonLink href={`/bus?to=${d.district?.slug ?? ""}`} size="lg" className="h-full min-h-20 rounded-3xl" icon={<Bus className="size-5" weight="fill" />}>
-          {t("dest.findBus")}
+        <ButtonLink href={`/plan?destination=${d.slug}`} size="lg" className="h-full min-h-20 rounded-3xl" icon={<Compass className="size-5" weight="fill" />}>
+          {t("map.planHere")}
         </ButtonLink>
       </div>
 
@@ -162,6 +163,8 @@ export function DestinationDetail({ slug }: { slug: string }) {
           </div>
         </section>
       )}
+
+      <ReviewsSection targetType="DESTINATION" targetId={d.id} />
     </div>
   );
 }

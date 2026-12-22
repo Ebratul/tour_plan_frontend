@@ -35,6 +35,8 @@ const statusTone: Record<string, Tone> = {
   PENDING: "warning", PLACED: "warning", ACCEPTED: "brand", PREPARING: "food", OUT_FOR_DELIVERY: "bus",
   REJECTED: "danger", BLOCKED: "danger", CANCELLED: "danger", DEPARTED: "neutral",
   ERROR: "danger", WARN: "warning", INFO: "brand", DEBUG: "neutral",
+  DRAFT: "neutral", BOOKED: "success", PAID: "success", REFUNDED: "neutral", FAILED: "danger", VISIBLE: "success", HIDDEN: "neutral",
+  VISITED: "success", PLANNED: "place", WISHLIST: "warning",
 };
 export function StatusBadge({ status, label }: { status: string; label: string }) {
   return <Badge tone={statusTone[status] ?? "neutral"}>{label}</Badge>;

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, Bed, Bus, BowlFood, CookingPot, MapTrifold, Sparkle, Storefront } from "@phosphor-icons/react";
+import { ArrowRight, Bed, Bus, BowlFood, CookingPot, GlobeHemisphereEast, MapTrifold, Path, Sparkle, Storefront } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import type { TKey } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal, SectionHeader, tones, type Tone } from "@/components/ui/misc";
 import { CardGridSkeleton, DestinationCard, DishCard, HotelCard } from "@/components/shared/cards";
-import { BusSearch } from "../bus/bus-search";
+import { PlanForm } from "../plan/plan-form";
 import { useDestinations, useHotels, useTodayDishes } from "../queries";
 import { Tagline } from "./tagline";
 
@@ -22,7 +22,8 @@ const categories: { href: string; key: string; icon: typeof Bus; tone: Tone }[] 
   { href: "/food", key: "home", icon: CookingPot, tone: "home" },
   { href: "/shops", key: "shop", icon: Storefront, tone: "shop" },
   { href: "/destinations", key: "place", icon: MapTrifold, tone: "place" },
-  { href: "/assistant", key: "ai", icon: Sparkle, tone: "plan" },
+  { href: "/plan", key: "plan", icon: Path, tone: "plan" },
+  { href: "/map", key: "map", icon: GlobeHemisphereEast, tone: "brand" },
 ];
 
 export function HomeView() {
@@ -56,8 +57,8 @@ export function HomeView() {
           <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.12, ease }} className="max-w-xl body-3 text-muted">
             {t("home.subtitle")}
           </motion.p>
-          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease }} className="w-full max-w-4xl">
-            <BusSearch />
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease }} className="w-full max-w-5xl">
+            <PlanForm />
           </motion.div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.35 }}>
             <Link href="/assistant" className="group inline-flex items-center gap-2 caption-1 text-muted hover:text-ink">
@@ -72,7 +73,7 @@ export function HomeView() {
       {/* Categories */}
       <section className="container-page py-12" aria-labelledby="cat-title">
         <h2 id="cat-title" className="sr-only">{t("home.categories")}</h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6 xl:grid-cols-7">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6">
           {categories.map((c, i) => (
             <Reveal key={c.key} delay={Math.min(i * 0.05, 0.3)} className="h-full">
               <Link href={c.href} className="card lift group flex h-full flex-col gap-4 p-5">
@@ -184,10 +185,16 @@ export function HomeView() {
               <div className="absolute -right-16 -bottom-24 size-72 rounded-full bg-food/30 blur-3xl" />
             </div>
             <div className="relative mx-auto flex max-w-xl flex-col items-center gap-6">
-              <h2 className="heading-4 text-bg sm:heading-3">{t("home.cta")}</h2>
-              <ButtonLink href="/assistant" variant="secondary" size="lg" icon={<Sparkle className="size-5 text-plan" weight="fill" />}>
-                {t("home.askAssistant")}
-              </ButtonLink>
+              <h2 className="heading-4 text-bg sm:heading-3">{t("home.ctaTitle")}</h2>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <ButtonLink href="/plan" variant="secondary" size="lg" icon={<Path className="size-5 text-plan" weight="bold" />}>
+                  {t("home.cta")}
+                </ButtonLink>
+                <Link href="/assistant" className="inline-flex items-center gap-2 px-3 py-2 button-md text-bg/80 hover:text-bg">
+                  <Sparkle className="size-4 text-plan" weight="fill" />
+                  {t("home.askAssistant")}
+                </Link>
+              </div>
             </div>
           </div>
         </Reveal>

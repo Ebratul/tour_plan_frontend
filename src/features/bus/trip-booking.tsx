@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/misc";
 import { SeatMap, type SeatState } from "./seat-map";
 
-export function TripBooking({ trip, direction, outboundTicketId, onBooked }: { trip: BusTrip; direction: "OUTBOUND" | "RETURN"; outboundTicketId?: string; onBooked: (t: BusTicket) => void }) {
+export function TripBooking({ trip, direction, outboundTicketId, tourPlanId, maxSeats = 6, onBooked }: { trip: BusTrip; direction: "OUTBOUND" | "RETURN"; outboundTicketId?: string; tourPlanId?: string; maxSeats?: number; onBooked: (t: BusTicket) => void }) {
   const { t, money, num } = useI18n();
   const { user } = useAuth();
   const router = useRouter();
@@ -25,7 +25,7 @@ export function TripBooking({ trip, direction, outboundTicketId, onBooked }: { t
   const seats = useQuery({ queryKey: ["seats", trip.id], queryFn: async () => (await api.get<{ layout: SeatState[][] }>(`/bus-trips/${trip.id}/seats`)).data, refetchInterval: 20_000 });
 
   const book = useMutation({
-    mutationFn: async () => (await api.post<BusTicket>("/bus-tickets", { tripId: trip.id, seats: selected, passengerName: name, phone, direction, outboundTicketId })).data,
+    mutationFn: async () => (await api.post<BusTicket>("/bus-tickets", { tripId: trip.id, seats: selected, passengerName: name, phone, direction, outboundTicketId, tourPlanId })).data,
     onSuccess: (ticket) => {
       toast.success(t("bus.ticketBooked", { pnr: ticket.pnr }));
       qc.invalidateQueries({ queryKey: ["seats", trip.id] });
@@ -48,7 +48,7 @@ export function TripBooking({ trip, direction, outboundTicketId, onBooked }: { t
 
   return (
     <div className="grid gap-6 border-t border-line pt-6 lg:grid-cols-[auto_1fr]">
-      {seats.isLoading ? <Skeleton className="h-96 w-64 rounded-[2rem]" /> : seats.data && <SeatMap layout={seats.data.layout} selected={selected} onToggle={toggle} max={6} />}
+      {seats.isLoading ? <Skeleton className="h-96 w-64 rounded-[2rem]" /> : seats.data && <SeatMap layout={seats.data.layout} selected={selected} onToggle={toggle} max={Math.min(6, maxSeats)} />}
       <div className="flex flex-col gap-4">
         <div className="rounded-2xl bg-surface-2 p-4">
           <p className="caption-4 text-subtle">{t("bus.selected")}</p>
@@ -71,7 +71,7 @@ export function TripBooking({ trip, direction, outboundTicketId, onBooked }: { t
             </div>
           </>
         ) : (
-          <Button size="lg" className="mt-auto" onClick={() => router.push("/login?next=/bus")}>{t("common.loginToBook")}</Button>
+          <Button size="lg" className="mt-auto" onClick={() => router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`)}>{t("common.loginToBook")}</Button>
         )}
       </div>
     </div>

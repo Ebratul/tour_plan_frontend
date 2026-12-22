@@ -29,7 +29,7 @@ export interface Resource {
   title: Localized;
   tone: Tone;
   icon: string;
-  group: "people" | "content" | "stays" | "food" | "shops" | "transport" | "system";
+  group: "people" | "content" | "stays" | "food" | "shops" | "transport" | "trips" | "system";
   columns: Column[];
   fields: Field[];
   /** Roles that manage their own rows (scope=mine). Admin always sees everything. */
@@ -303,6 +303,36 @@ export const RESOURCES: Resource[] = [
     slug: "bus-tickets", path: "/bus-tickets", title: L("Tickets", "টিকিট"), tone: "bus", icon: "ticket", group: "transport", scoped: true, remove: true, vendorRoles: ["BUS_OPERATOR"],
     columns: [{ key: "pnr", label: L("PNR", "PNR") }, { key: "passengerName", label: L("Passenger", "যাত্রী") }, { key: "phone", label: L("Phone", "ফোন") }, { key: "seats", label: L("Seats", "সিট"), type: "list" }, { key: "trip.departureAt", label: L("Departs", "ছাড়বে"), type: "datetime" }, { key: "total", label: L("Total", "মোট"), type: "money" }, statusCol],
     fields: [],
+  },
+  {
+    slug: "tour-plans", path: "/tour-plans", title: L("Trip plans", "ট্রিপ প্ল্যান"), tone: "plan", icon: "compass", group: "trips", remove: true, statuses: ["DRAFT", "BOOKED", "COMPLETED", "CANCELLED"],
+    columns: [{ key: "title", label: L("Plan", "প্ল্যান") }, { key: "user.name", label: L("Traveller", "ভ্রমণকারী") }, { key: "destination.name", label: L("Destination", "গন্তব্য"), type: "localized" }, { key: "startDate", label: L("Starts", "শুরু"), type: "date" }, { key: "travellers", label: L("People", "জন") }, { key: "estimatedTotal", label: L("Estimate", "আনুমানিক"), type: "money" }, statusCol],
+    fields: [],
+  },
+  {
+    slug: "payments", path: "/payments", title: L("Payments", "পেমেন্ট"), tone: "brand", icon: "money", group: "trips", remove: true, statuses: ["PAID", "REFUNDED"],
+    columns: [{ key: "txnId", label: L("Transaction", "লেনদেন") }, { key: "user.name", label: L("Paid by", "পরিশোধকারী") }, { key: "purpose", label: L("For", "কিসের জন্য"), type: "status" }, { key: "method", label: L("Method", "মাধ্যম") }, { key: "amount", label: L("Amount", "পরিমাণ"), type: "money" }, statusCol, { key: "createdAt", label: L("Time", "সময়"), type: "datetime" }],
+    fields: [],
+  },
+  {
+    slug: "reviews", path: "/reviews", title: L("Reviews", "রিভিউ"), tone: "shop", icon: "star", group: "trips", remove: true, statuses: ["VISIBLE", "HIDDEN"],
+    columns: [{ key: "user.name", label: L("By", "লিখেছেন") }, { key: "targetType", label: L("On", "কিসের"), type: "status" }, { key: "rating", label: L("Stars", "স্টার") }, { key: "comment", label: L("Review", "রিভিউ") }, statusCol, createdCol],
+    fields: [],
+  },
+  {
+    slug: "travel-marks", path: "/travel-map", title: L("Travel marks", "ভ্রমণ চিহ্ন"), tone: "place", icon: "globe", group: "trips", remove: true,
+    columns: [{ key: "user.name", label: L("Traveller", "ভ্রমণকারী") }, { key: "district.name", label: L("District", "জেলা"), type: "localized" }, { key: "district.division", label: L("Division", "বিভাগ") }, statusCol, { key: "updatedAt", label: L("Updated", "আপডেট"), type: "date" }],
+    fields: [],
+  },
+  {
+    slug: "notifications", path: "/notifications", title: L("Notifications", "নোটিফিকেশন"), tone: "food", icon: "bell", group: "trips", create: true, remove: true,
+    columns: [{ key: "user.name", label: L("To", "প্রাপক") }, { key: "type", label: L("Type", "ধরন"), type: "status" }, { key: "title", label: L("Title", "শিরোনাম"), type: "localized" }, { key: "readAt", label: L("Read", "পড়া হয়েছে"), type: "datetime" }, { key: "createdAt", label: L("Sent", "পাঠানো"), type: "datetime" }],
+    fields: [
+      { key: "audience", label: L("Send to", "যাদের পাঠাবেন"), type: "select", options: ["ALL", "TOURIST", "HOTEL_MANAGER", "RESTAURANT_OWNER", "HOME_COOK", "BUS_OPERATOR", "SHOP_OWNER", "ADMIN"], defaultValue: "ALL", required: true, createOnly: true },
+      { key: "title", label: L("Title", "শিরোনাম"), type: "localized", required: true, full: true },
+      { key: "body", label: L("Message", "বার্তা"), type: "localizedLong", required: true, full: true },
+      { key: "href", label: L("Link (optional)", "লিংক (ঐচ্ছিক)"), type: "text", placeholder: "/plan" },
+    ],
   },
 ];
 

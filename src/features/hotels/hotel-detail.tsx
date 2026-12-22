@@ -12,6 +12,7 @@ import { QueryError } from "@/components/shared/query-state";
 import { MapView } from "@/components/map";
 import { useDetail } from "../queries";
 import { BookingDialog } from "./booking-dialog";
+import { ReviewsSection } from "../reviews/reviews-section";
 
 export function HotelDetail({ slug }: { slug: string }) {
   const { t, l, money, num } = useI18n();
@@ -140,6 +141,8 @@ export function HotelDetail({ slug }: { slug: string }) {
           </div>
         </div>
       </section>
+
+      <ReviewsSection targetType="HOTEL" targetId={h.id} />
 
       <BookingDialog key={room?.id ?? "none"} hotel={h} room={room} open={!!room} onClose={() => setRoom(null)} />
     </div>

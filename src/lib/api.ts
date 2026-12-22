@@ -51,8 +51,8 @@ export const qs = (query?: Query) => {
   return s ? `?${s}` : "";
 };
 
-export async function request<T>(path: string, init: { method?: string; body?: unknown; query?: Query; form?: FormData; retry?: boolean } = {}): Promise<ApiEnvelope<T>> {
-  const headers: Record<string, string> = {};
+export async function request<T>(path: string, init: { method?: string; body?: unknown; query?: Query; form?: FormData; retry?: boolean; headers?: Record<string, string> } = {}): Promise<ApiEnvelope<T>> {
+  const headers: Record<string, string> = { ...init.headers };
   if (accessToken) headers.authorization = `Bearer ${accessToken}`;
   if (init.body !== undefined) headers["content-type"] = "application/json";
   let res: Response;
@@ -77,7 +77,7 @@ export async function request<T>(path: string, init: { method?: string; body?: u
 
 export const api = {
   get: <T>(path: string, query?: Query) => request<T>(path, { query }),
-  post: <T>(path: string, body?: unknown) => request<T>(path, { method: "POST", body: body ?? {} }),
+  post: <T>(path: string, body?: unknown, headers?: Record<string, string>) => request<T>(path, { method: "POST", body: body ?? {}, headers }),
   patch: <T>(path: string, body?: unknown) => request<T>(path, { method: "PATCH", body: body ?? {} }),
   put: <T>(path: string, body?: unknown) => request<T>(path, { method: "PUT", body: body ?? {} }),
   del: <T>(path: string, query?: Query) => request<T>(path, { method: "DELETE", query }),

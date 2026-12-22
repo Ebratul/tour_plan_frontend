@@ -30,7 +30,43 @@ export interface BusTrip {
 export interface BusTicket { id: string; pnr: string; seats: string[]; total: number; fare: number; passengerName: string; phone: string; status: string; direction: string; createdAt: string; trip: Pick<BusTrip, "id" | "departureAt" | "arrivalAt" | "boardingPoint" | "droppingPoint" | "status" | "fromDistrict" | "toDistrict"> & { bus: { busNumber: string; type: string; operator: { name: string; phone: string } } } }
 export interface HotelBooking { id: string; checkIn: string; checkOut: string; units: number; guests: number; totalAmount: number; nightlyPrice: number; status: string; guestName: string; createdAt: string; hotel: { id: string; name: Localized; slug: string; address: string; images: string[] }; room: { id: string; title: Localized; type: string } }
 export interface FoodOrder { id: string; vendorType: string; vendorName: string; items: { itemId: string; name: Localized; price: number; qty: number; subtotal: number }[]; total: number; status: string; deliveryAddress: string; phone: string; createdAt: string; user?: { name: string } }
-export interface ChatCard { type: "hotel" | "bus" | "food" | "destination" | "kitchen" | "shop"; id: string; title: string; subtitle?: string; price?: number | null; image?: string | null; href: string }
+export interface ChatCard { type: "hotel" | "bus" | "food" | "destination" | "kitchen" | "shop" | "plan"; id: string; title: string; subtitle?: string; price?: number | null; image?: string | null; href: string }
 export interface Product { id: string; shopId: string; name: Localized; description: Localized; category: string; price: number; stock: number; images: string[]; isActive: boolean; shop?: { id: string; name: Localized; slug: string } }
 export interface Shop { id: string; slug: string; name: Localized; description: Localized; category: string; address: string; lat: number; lng: number; images: string[]; phone?: string; avgRating: number; deliveryRadiusKm: number; status: ListingStatus; products?: Product[]; destination?: { id: string; name: Localized; slug: string } }
 export interface ShopOrder { id: string; shopId: string; shopName: string; items: { productId: string; name: Localized; price: number; qty: number; subtotal: number }[]; total: number; status: string; deliveryAddress: string; phone: string; createdAt: string }
+
+export interface BusOption { tripId: string; operator: string; busType: string; departureAt: string; arrivalAt: string; fare: number; total: number; availableSeats: number; boardingPoint: string; droppingPoint: string }
+export interface HotelOption { hotelId: string; slug: string; name: Localized; image: string | null; rating: number; starRating: number; roomId: string; roomTitle: Localized; capacity: number; units: number; pricePerNight: number; stayCost: number; valueScore: number; withinBudget: boolean }
+export type ItemType = "TRANSPORT" | "STAY" | "ATTRACTION" | "MEAL" | "FREE";
+export interface ItineraryItem { time: string; type: ItemType; title: Localized; note?: Localized; refId?: string; href?: string; cost: number }
+export interface ItineraryDay { day: number; date: string; items: ItineraryItem[] }
+export interface Breakdown { budget: number; transport: number; stay: number; food: number; activities: number; buffer: number; total: number; remaining: number; overBudget: boolean }
+export interface Suggestion {
+  origin: { id: string; slug: string; name: Localized };
+  destination: { id: string; slug: string; name: Localized; districtId: string; coverImage: string | null };
+  startDate: string; endDate: string; nights: number; days: number; travellers: number;
+  outbound: BusOption[]; inbound: BusOption[]; hotels: HotelOption[];
+  selection: { outboundTripId: string | null; returnTripId: string | null; roomId: string | null; roomUnits: number };
+  breakdown: Breakdown; itinerary: ItineraryDay[];
+}
+export type PlanStatus = "DRAFT" | "BOOKED" | "COMPLETED" | "CANCELLED";
+type PlanTrip = Pick<BusTrip, "id" | "departureAt" | "arrivalAt" | "fare" | "boardingPoint" | "droppingPoint" | "status" | "fromDistrict" | "toDistrict"> & { bus: { type: string; busNumber: string; operator: { name: string } } };
+export interface TourPlan {
+  id: string; title: string; startDate: string; endDate: string; travellers: number; budget: number; preferences: string[]; status: PlanStatus;
+  outboundTripId: string | null; returnTripId: string | null; roomId: string | null; roomUnits: number;
+  itinerary: ItineraryDay[]; breakdown: Breakdown; estimatedTotal: number; createdAt: string;
+  originDistrict: { id: string; name: Localized; slug: string }; destination: { id: string; name: Localized; slug: string; coverImage: string | null; districtId: string };
+  user?: { name: string; email: string };
+  outboundTrip?: PlanTrip | null; returnTrip?: PlanTrip | null;
+  room?: (Room & { hotel: { id: string; name: Localized; slug: string; images: string[]; address: string } }) | null;
+  busTickets?: (BusTicket & { trip: PlanTrip })[]; hotelBookings?: (HotelBooking & { hotel: { name: Localized; slug: string }; room: { title: Localized } })[];
+}
+export type MarkStatus = "WISHLIST" | "PLANNED" | "VISITED";
+export interface TravelMark { id: string; districtId: string; status: MarkStatus; visitedAt: string | null; district: { id: string; slug: string; name: Localized; division: string } }
+export interface MapStats { totalDistricts: number; visited: number; planned: number; wishlist: number; byDivision: { division: string; visited: number; total: number }[] }
+export type ReviewTarget = "HOTEL" | "RESTAURANT" | "HOME_KITCHEN" | "SHOP" | "BUS_OPERATOR" | "DESTINATION";
+export interface Review { id: string; userId: string; targetType: ReviewTarget; targetId: string; rating: number; comment: string; status: string; createdAt: string; user: { id: string; name: string; avatarUrl: string | null } }
+export interface ReviewSummary { average: number; count: number; distribution: number[] }
+export type PaymentPurpose = "HOTEL_BOOKING" | "BUS_TICKET" | "FOOD_ORDER" | "SHOP_ORDER";
+export interface Payment { id: string; purpose: PaymentPurpose; refId: string; amount: number; method: string; txnId: string; status: "PAID" | "FAILED" | "REFUNDED"; createdAt: string }
+export interface AppNotification { id: string; type: string; title: Localized; body: Localized; href: string | null; readAt: string | null; createdAt: string }

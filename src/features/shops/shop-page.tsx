@@ -16,6 +16,7 @@ import { useDetail } from "../queries";
 import { useShopCart, type Cart, type CartItem } from "../cart/cart";
 import { CartButton } from "../cart/cart-drawer";
 import { ProductCard } from "./cards";
+import { ReviewsSection } from "../reviews/reviews-section";
 
 export function ShopPage({ slug }: { slug: string }) {
   const { t, l } = useI18n();
@@ -75,6 +76,8 @@ export function ShopPage({ slug }: { slug: string }) {
           <EmptyState tone="shop" icon={<Storefront className="size-7" weight="duotone" />} title={t("shop.noProducts")} />
         )}
       </section>
+
+      <ReviewsSection targetType="SHOP" targetId={s.id} />
 
       <Dialog
         open={!!conflict}

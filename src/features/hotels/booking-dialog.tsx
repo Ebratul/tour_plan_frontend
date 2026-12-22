@@ -14,15 +14,17 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/field";
 
-export function BookingDialog({ hotel, room, open, onClose }: { hotel: Hotel; room: Room | null; open: boolean; onClose: () => void }) {
+export interface BookingPreset { checkIn: string; checkOut: string; units: number; guests: number; tourPlanId: string }
+
+export function BookingDialog({ hotel, room, open, onClose, preset, onBooked }: { hotel: Pick<Hotel, "name" | "slug">; room: Room | null; open: boolean; onClose: () => void; preset?: BookingPreset; onBooked?: (b: HotelBooking) => void }) {
   const { t, l, money, num } = useI18n();
   const { user } = useAuth();
   const router = useRouter();
   const qc = useQueryClient();
-  const [checkIn, setCheckIn] = useState(addDays(dhakaToday(), 1));
-  const [checkOut, setCheckOut] = useState(addDays(dhakaToday(), 3));
-  const [units, setUnits] = useState(1);
-  const [guests, setGuests] = useState(Math.min(2, room?.capacity ?? 2));
+  const [checkIn, setCheckIn] = useState(preset?.checkIn ?? addDays(dhakaToday(), 1));
+  const [checkOut, setCheckOut] = useState(preset?.checkOut ?? addDays(dhakaToday(), 3));
+  const [units, setUnits] = useState(preset?.units ?? 1);
+  const [guests, setGuests] = useState(preset?.guests ?? Math.min(2, room?.capacity ?? 2));
   const [guestName, setGuestName] = useState(user?.name ?? "");
   const [guestPhone, setGuestPhone] = useState(user?.phone ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -37,12 +39,13 @@ export function BookingDialog({ hotel, room, open, onClose }: { hotel: Hotel; ro
   });
 
   const book = useMutation({
-    mutationFn: () => api.post<HotelBooking>("/hotel-bookings", { roomId: room!.id, checkIn, checkOut, units, guests, guestName: guestName || undefined, guestPhone: guestPhone || undefined }),
-    onSuccess: () => {
+    mutationFn: async () => (await api.post<HotelBooking>("/hotel-bookings", { roomId: room!.id, checkIn, checkOut, units, guests, guestName: guestName || undefined, guestPhone: guestPhone || undefined, tourPlanId: preset?.tourPlanId })).data,
+    onSuccess: (booking) => {
       toast.success(t("hotel.booked"));
       qc.invalidateQueries({ queryKey: ["availability"] });
       onClose();
-      router.push("/account?tab=stays");
+      if (onBooked) onBooked(booking);
+      else router.push("/account?tab=stays");
     },
     onError: (err) => {
       if (err instanceof ApiError) {

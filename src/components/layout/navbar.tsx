@@ -4,21 +4,29 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bus, Bed, BowlFood, MapTrifold, Sparkle, Storefront, Ticket, SquaresFour, ShieldCheck, SignOut, UserCircle, Compass } from "@phosphor-icons/react";
+import { Bus, Bed, BowlFood, MapTrifold, Storefront, Ticket, SquaresFour, ShieldCheck, SignOut, Compass, Path, GlobeHemisphereEast } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import type { TKey } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "../ui/button";
 import { LanguageToggle, ThemeToggle } from "./toggles";
+import { NotificationBell } from "./notification-bell";
 
 const links: { href: string; key: TKey; icon: typeof Bus; color: string }[] = [
+  { href: "/plan", key: "nav.plan", icon: Path, color: "text-plan" },
   { href: "/destinations", key: "nav.destinations", icon: MapTrifold, color: "text-place" },
   { href: "/bus", key: "nav.bus", icon: Bus, color: "text-bus" },
   { href: "/hotels", key: "nav.hotels", icon: Bed, color: "text-stay" },
   { href: "/food", key: "nav.food", icon: BowlFood, color: "text-food" },
   { href: "/shops", key: "nav.shops", icon: Storefront, color: "text-shop" },
-  { href: "/assistant", key: "nav.assistant", icon: Sparkle, color: "text-plan" },
+];
+
+/** Personal pages, shown in the account menu and the mobile menu. */
+const personal: { href: string; key: TKey; icon: typeof Bus }[] = [
+  { href: "/trips", key: "nav.plans", icon: Path },
+  { href: "/account", key: "nav.bookings", icon: Ticket },
+  { href: "/map", key: "nav.map", icon: GlobeHemisphereEast },
 ];
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -47,7 +55,7 @@ function AccountMenu() {
   if (!user) return null;
   const isVendor = !["TOURIST", "ADMIN"].includes(user.role);
   const items = [
-    { href: "/account", label: t("nav.myTrips"), icon: Ticket },
+    ...personal.map((p) => ({ href: p.href, label: t(p.key), icon: p.icon })),
     ...(isVendor ? [{ href: "/dashboard", label: t("nav.dashboard"), icon: SquaresFour }] : []),
     ...(user.role === "ADMIN" ? [{ href: "/admin", label: t("nav.admin"), icon: ShieldCheck }] : []),
   ];
@@ -144,6 +152,7 @@ export function Navbar() {
                 </ButtonLink>
               </div>
             )}
+            <NotificationBell />
             <AccountMenu />
             <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t("nav.menu")} className="inline-flex size-10 items-center justify-center rounded-xl text-ink hover:bg-surface-2 xl:hidden">
               <MenuIcon open={open} />
@@ -178,9 +187,13 @@ export function Navbar() {
                 </div>
               )}
               {user && (
-                <ButtonLink href="/account" variant="secondary" size="lg" icon={<UserCircle className="size-5" />}>
-                  {t("nav.myTrips")}
-                </ButtonLink>
+                <div className="grid grid-cols-3 gap-3">
+                  {personal.map((p) => (
+                    <ButtonLink key={p.href} href={p.href} variant="secondary" className="flex-col py-3" icon={<p.icon className="size-5 text-plan" weight="duotone" />}>
+                      {t(p.key)}
+                    </ButtonLink>
+                  ))}
+                </div>
               )}
             </motion.div>
           </motion.div>

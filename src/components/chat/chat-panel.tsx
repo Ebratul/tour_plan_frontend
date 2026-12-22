@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUp, Bed, Bus, BowlFood, CookingPot, MapPinArea, PlusCircle, Sparkle, Storefront, WarningCircle } from "@phosphor-icons/react";
+import { ArrowUp, Bed, Bus, BowlFood, CookingPot, MapPinArea, Path, PlusCircle, Sparkle, Storefront, WarningCircle } from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { ChatCard } from "@/lib/types";
@@ -15,7 +15,7 @@ interface Msg { role: "user" | "assistant"; text: string; cards?: ChatCard[]; er
 
 const STORE = "tp_chat";
 const newSession = () => `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-const cardIcon = { hotel: [Bed, "stay"], bus: [Bus, "bus"], food: [BowlFood, "food"], kitchen: [CookingPot, "home"], destination: [MapPinArea, "place"], shop: [Storefront, "shop"] } as const;
+const cardIcon = { hotel: [Bed, "stay"], bus: [Bus, "bus"], food: [BowlFood, "food"], kitchen: [CookingPot, "home"], destination: [MapPinArea, "place"], shop: [Storefront, "shop"], plan: [Path, "plan"] } as const;
 
 function Card({ card }: { card: ChatCard }) {
   const { money, t } = useI18n();
