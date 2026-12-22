@@ -6,12 +6,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUp, Bed, Bus, BowlFood, CookingPot, MapPinArea, Path, PlusCircle, Sparkle, Storefront, WarningCircle } from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import type { ChatCard } from "@/lib/types";
+import type { ActionCardData, ChatCard } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { tones } from "../ui/misc";
+import { ActionCard } from "./action-card";
 import { RichText } from "./rich-text";
 
-interface Msg { role: "user" | "assistant"; text: string; cards?: ChatCard[]; error?: boolean }
+type AnyCard = ChatCard | ActionCardData;
+interface Msg { role: "user" | "assistant"; text: string; cards?: AnyCard[]; error?: boolean }
 
 const STORE = "tp_chat";
 const newSession = () => `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -67,7 +69,7 @@ export function ChatPanel({ compact = false }: { compact?: boolean }) {
     setMessages((m) => [...m, { role: "user", text: message }]);
     setBusy(true);
     try {
-      const res = await api.post<{ reply: string; cards: ChatCard[] }>("/chatbot/message", { message, sessionId: session, locale });
+      const res = await api.post<{ reply: string; cards: AnyCard[] }>("/chatbot/message", { message, sessionId: session, locale });
       setMessages((m) => [...m, { role: "assistant", text: res.data.reply, cards: res.data.cards }]);
     } catch (err) {
       setMessages((m) => [...m, { role: "assistant", text: err instanceof ApiError ? err.message : t("common.errorBody"), error: true }]);
@@ -129,7 +131,13 @@ export function ChatPanel({ compact = false }: { compact?: boolean }) {
                   </div>
                   {m.cards && m.cards.length > 0 && (
                     <div className="grid w-full max-w-[88%] gap-2">
-                      {m.cards.map((c) => <Card key={c.id} card={c} />)}
+                      {m.cards.map((c) =>
+                        c.type === "action" ? (
+                          <ActionCard key={c.id} card={c} onChange={(next) => setMessages((all) => all.map((x, j) => (j === i ? { ...x, cards: x.cards?.map((y) => (y.id === next.id ? next : y)) } : x)))} />
+                        ) : (
+                          <Card key={c.id} card={c} />
+                        ),
+                      )}
                     </div>
                   )}
                 </motion.div>

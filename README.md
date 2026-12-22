@@ -1,6 +1,6 @@
 # TourPlan BD · Frontend
 
-Next.js 16 web app for TourPlan BD: plan and book a Cox's Bazar trip (bus, hotel, restaurant and homemade food) plus vendor dashboards and a full admin panel.
+Next.js 16 web app for TourPlan BD: plan and book trips anywhere in Bangladesh (bus, hotel, restaurant and homemade food, local shops) plus vendor dashboards and a full admin panel.
 
 ## Run
 
@@ -16,17 +16,23 @@ Needs the backend (`tour_plan_backend`) running. The chat assistant also needs `
 
 | Route | What it does |
 |---|---|
-| `/` | Hero bus search, categories, featured places, best value hotels, food cooked today |
+| `/` | Full-screen hero slideshow of Bangladesh places with a travel video, trip planner form, featured places, best value hotels, food cooked today |
+| `/plan`, `/trips/[id]` | Trip planner: buses, value-ranked hotels, day-by-day itinerary, budget, return bus |
+| `/map` | Bangladesh district map: Visited / Planned / Wishlist |
+| `/shops`, `/shops/[slug]` | Local shops and products, one-shop bag |
 | `/destinations`, `/destinations/[slug]` | Sights, famous foods and where to eat them, map, nearby hotels and food |
 | `/bus` | Search, live seat map, booking, return trip, PNR lookup |
 | `/hotels`, `/hotels/[slug]` | Filters, value ranking, gallery, rooms, availability and booking |
 | `/food`, `/food/kitchens/[slug]`, `/food/restaurants/[slug]` | Homemade dishes of the day, restaurant menus, one-vendor cart |
-| `/assistant` | Full page AI chat (also a floating widget on every page) |
+| `/assistant` | Full page AI chat (also a floating widget on every page). Bookings show a Confirm card; nothing is booked until you press it |
 | `/account` | Tickets, stays and orders with cancel |
 | `/dashboard/*` | Vendor tools (hotel, restaurant, home cook, bus operator) |
 | `/admin/*` | Overview, CRUD for every module, approve/block, settings (AI model, keys, embedding, chunk size), logs, audit trail |
 
 ## Design
+
+- Hero photos and the travel video are from Wikimedia Commons (CC BY / CC BY-SA); each slide links to its author and licence, see `src/features/home/hero-slides.ts`. District map boundaries are from geoBoundaries (CC BY 3.0 IGO).
+- Place accents: green (hills, tea, forest), blue (sea, rivers), orange (sunsets, heritage), yellow (fields, sunrise).
 
 - Manrope + Hind Siliguri, Phosphor icons, one colour per category (bus violet, stay teal, food orange, homemade pink, places blue, plan green).
 - Light and dark themes (`next-themes`), EN ⇄ বাং toggle stored in the `tp_locale` cookie. Every string is in `src/lib/i18n/dictionary.ts`.

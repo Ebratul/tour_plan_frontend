@@ -315,6 +315,11 @@ export const RESOURCES: Resource[] = [
     fields: [],
   },
   {
+    slug: "chat-actions", path: "/chat-actions", title: L("Assistant requests", "সহকারীর অনুরোধ"), tone: "plan", icon: "ticket", group: "trips", remove: true, statuses: ["CANCELLED"],
+    columns: [{ key: "user.name", label: L("Traveller", "ভ্রমণকারী") }, { key: "kind", label: L("Type", "ধরন"), type: "status" }, { key: "summary.title", label: L("For", "কিসের জন্য"), type: "localized" }, { key: "total", label: L("Total", "মোট"), type: "money" }, statusCol, { key: "createdAt", label: L("Time", "সময়"), type: "datetime" }],
+    fields: [],
+  },
+  {
     slug: "reviews", path: "/reviews", title: L("Reviews", "রিভিউ"), tone: "shop", icon: "star", group: "trips", remove: true, statuses: ["VISIBLE", "HIDDEN"],
     columns: [{ key: "user.name", label: L("By", "লিখেছেন") }, { key: "targetType", label: L("On", "কিসের"), type: "status" }, { key: "rating", label: L("Stars", "স্টার") }, { key: "comment", label: L("Review", "রিভিউ") }, statusCol, createdCol],
     fields: [],

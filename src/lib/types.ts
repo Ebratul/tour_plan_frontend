@@ -30,6 +30,12 @@ export interface BusTrip {
 export interface BusTicket { id: string; pnr: string; seats: string[]; total: number; fare: number; passengerName: string; phone: string; status: string; direction: string; createdAt: string; trip: Pick<BusTrip, "id" | "departureAt" | "arrivalAt" | "boardingPoint" | "droppingPoint" | "status" | "fromDistrict" | "toDistrict"> & { bus: { busNumber: string; type: string; operator: { name: string; phone: string } } } }
 export interface HotelBooking { id: string; checkIn: string; checkOut: string; units: number; guests: number; totalAmount: number; nightlyPrice: number; status: string; guestName: string; createdAt: string; hotel: { id: string; name: Localized; slug: string; address: string; images: string[] }; room: { id: string; title: Localized; type: string } }
 export interface FoodOrder { id: string; vendorType: string; vendorName: string; items: { itemId: string; name: Localized; price: number; qty: number; subtotal: number }[]; total: number; status: string; deliveryAddress: string; phone: string; createdAt: string; user?: { name: string } }
+export type ActionKind = "BUS_TICKET" | "HOTEL_BOOKING" | "TOUR_PLAN";
+export type ActionSummary =
+  | { kind: "BUS_TICKET"; title: Localized; operator: string; busType: string; departureAt: string; seats: string[]; passengerName: string }
+  | { kind: "HOTEL_BOOKING"; title: Localized; room: Localized; checkIn: string; checkOut: string; nights: number; units: number; guests: number }
+  | { kind: "TOUR_PLAN"; title: Localized; origin: Localized; startDate: string; endDate: string; travellers: number; budget: number };
+export interface ActionCardData { type: "action"; id: string; kind: ActionKind; status: string; summary: ActionSummary; total: number; expiresAt: string; href?: string }
 export interface ChatCard { type: "hotel" | "bus" | "food" | "destination" | "kitchen" | "shop" | "plan"; id: string; title: string; subtitle?: string; price?: number | null; image?: string | null; href: string }
 export interface Product { id: string; shopId: string; name: Localized; description: Localized; category: string; price: number; stock: number; images: string[]; isActive: boolean; shop?: { id: string; name: Localized; slug: string } }
 export interface Shop { id: string; slug: string; name: Localized; description: Localized; category: string; address: string; lat: number; lng: number; images: string[]; phone?: string; avgRating: number; deliveryRadiusKm: number; status: ListingStatus; products?: Product[]; destination?: { id: string; name: Localized; slug: string } }
