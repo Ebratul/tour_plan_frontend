@@ -28,7 +28,7 @@ const categories: { href: string; key: string; icon: typeof Bus; tone: Tone }[] 
 
 export function HomeView() {
   const { t } = useI18n();
-  const destinations = useDestinations({ isFeatured: true, limit: 3 });
+  const destinations = useDestinations({ isFeatured: true, limit: 6 });
   const hotels = useHotels({ sortBy: "value", limit: 3 });
   const dishes = useTodayDishes({ limit: 3 });
   const titleLines = t("home.title").split("\n");
@@ -96,10 +96,10 @@ export function HomeView() {
           <SectionHeader title={t("home.featured")} action={<ButtonLink href="/destinations" variant="secondary" size="sm" icon={<ArrowRight className="size-4" />}>{t("common.viewAll")}</ButtonLink>} />
         </Reveal>
         {destinations.isLoading ? (
-          <CardGridSkeleton count={3} />
+          <CardGridSkeleton count={6} />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {destinations.data?.data.slice(0, 3).map((d, i) => (
+            {destinations.data?.data.slice(0, 6).map((d, i) => (
               <Reveal key={d.id} delay={Math.min(i * 0.06, 0.3)} className="h-full">
                 <DestinationCard d={d} />
               </Reveal>

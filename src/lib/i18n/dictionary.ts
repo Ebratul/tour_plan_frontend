@@ -81,8 +81,8 @@ export const dictionary = {
 
   // home
   "home.eyebrow": ["Plan, book and eat like a local", "পরিকল্পনা, বুকিং আর স্থানীয় খাবার"],
-  "home.title": ["Your whole trip to Cox's Bazar\nin one place", "কক্সবাজার ভ্রমণের সবকিছু\nএক জায়গায়"],
-  "home.subtitle": ["Bus there, a hotel that fits your budget, homemade food near the beach and the bus back home.", "যাওয়ার বাস, বাজেটের মধ্যে হোটেল, সৈকতের পাশে ঘরের রান্না আর ফেরার বাস।"],
+  "home.title": ["Your whole trip across Bangladesh\nin one place", "বাংলাদেশ ভ্রমণের সবকিছু\nএক জায়গায়"],
+  "home.subtitle": ["Bus there, a hotel that fits your budget, local food and the bus back home.", "যাওয়ার বাস, বাজেটের মধ্যে হোটেল, স্থানীয় খাবার আর ফেরার বাস।"],
   "home.searchBus": ["Find buses", "বাস খুঁজুন"],
   "home.askAssistant": ["Ask the assistant", "সহকারীকে জিজ্ঞেস করুন"],
   "home.proof": ["Real seats, real rooms, cooked today", "আসল সিট, আসল রুম, আজকের রান্না"],
@@ -106,7 +106,7 @@ export const dictionary = {
   "home.cat.shop": ["Local shops", "স্থানীয় দোকান"],
   "home.cat.shop.d": ["Dry fish, crafts, gifts", "শুঁটকি, হস্তশিল্প, উপহার"],
   "home.featured": ["Places people love", "মানুষের প্রিয় জায়গা"],
-  "home.bestValue": ["Best value stays in Cox's Bazar", "কক্সবাজারে সেরা মূল্যের হোটেল"],
+  "home.bestValue": ["Best value stays", "সেরা মূল্যের হোটেল"],
   "home.cookedToday": ["Cooked today near the beach", "আজ সৈকতের কাছে রান্না হয়েছে"],
   "home.tagline": ["Fewer tabs, fewer calls.\nMore time on the beach.", "কম ট্যাব, কম ফোন কল।\nসৈকতে বেশি সময়।"],
   "home.steps": ["How a trip comes together", "যেভাবে একটি ট্রিপ তৈরি হয়"],
@@ -234,9 +234,9 @@ export const dictionary = {
   "ai.new": ["New chat", "নতুন চ্যাট"],
   "ai.open": ["Open trip assistant", "ট্রিপ সহকারী খুলুন"],
   "ai.s1": ["Plan 3 days in Cox's Bazar for 2 people under 20,000 taka", "২ জনের জন্য ২০,০০০ টাকার মধ্যে কক্সবাজারে ৩ দিনের প্ল্যান"],
-  "ai.s2": ["Buses from Dhaka to Cox's Bazar tomorrow", "আগামীকাল ঢাকা থেকে কক্সবাজারের বাস"],
+  "ai.s2": ["Buses from Dhaka to Sylhet tomorrow", "আগামীকাল ঢাকা থেকে সিলেটের বাস"],
   "ai.s3": ["What homemade food is available today", "আজ কী ঘরের রান্না পাওয়া যাবে"],
-  "ai.s4": ["Which foods is Cox's Bazar famous for", "কক্সবাজার কোন খাবারের জন্য বিখ্যাত"],
+  "ai.s4": ["Which foods is Rajshahi famous for", "রাজশাহী কোন খাবারের জন্য বিখ্যাত"],
   "ai.open.card": ["Open", "খুলুন"],
 
   // auth
