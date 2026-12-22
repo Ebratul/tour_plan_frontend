@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Bed, BowlFood, Bus, CurrencyCircleDollar, HourglassMedium, Pulse, Users } from "@phosphor-icons/react";
+import { Bed, BowlFood, Bus, CurrencyCircleDollar, HourglassMedium, Pulse, Storefront, Users } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { TKey } from "@/lib/i18n/dictionary";
@@ -11,17 +11,18 @@ import { QueryError } from "@/components/shared/query-state";
 
 interface Stats {
   users: { total: number; byRole: Record<string, number> };
-  pending: { hotels: number; restaurants: number; homeKitchens: number; busOperators: number };
-  bookings: { hotel: number; bus: number; food: number; today: number };
-  revenue: { hotel: number; bus: number; food: number };
+  pending: { hotels: number; restaurants: number; homeKitchens: number; busOperators: number; shops: number };
+  bookings: { hotel: number; bus: number; food: number; shop: number; today: number };
+  revenue: { hotel: number; bus: number; food: number; shop: number };
   errorsLast24h: number;
-  daily: { date: string; hotel: number; bus: number; food: number }[];
+  daily: { date: string; hotel: number; bus: number; food: number; shop: number }[];
 }
 
 const SERIES = [
   { key: "bus", color: "var(--c-bus)", label: "nav.bus" },
   { key: "hotel", color: "var(--c-stay)", label: "nav.hotels" },
   { key: "food", color: "var(--c-food)", label: "nav.food" },
+  { key: "shop", color: "var(--c-shop)", label: "nav.shops" },
 ] as const;
 
 function Kpi({ tone, icon, label, value, href }: { tone: Tone; icon: React.ReactNode; label: string; value: string; href?: string }) {
@@ -39,7 +40,7 @@ function Kpi({ tone, icon, label, value, href }: { tone: Tone; icon: React.React
 
 function ActivityChart({ daily }: { daily: Stats["daily"] }) {
   const { t, date, num } = useI18n();
-  const max = Math.max(1, ...daily.map((d) => d.hotel + d.bus + d.food));
+  const max = Math.max(1, ...daily.map((d) => d.hotel + d.bus + d.food + d.shop));
   const H = 160;
   return (
     <div className="card flex flex-col gap-4 p-5">
@@ -51,7 +52,7 @@ function ActivityChart({ daily }: { daily: Stats["daily"] }) {
       </div>
       <div className="flex h-[180px] items-end gap-1.5" role="img" aria-label={t("admin.activity")}>
         {daily.map((d) => {
-          const total = d.hotel + d.bus + d.food;
+          const total = d.hotel + d.bus + d.food + d.shop;
           return (
             <div key={d.date} className="group relative flex h-full flex-1 flex-col justify-end">
               <div className="flex flex-col-reverse overflow-hidden rounded-md" style={{ height: `${(total / max) * H}px`, minHeight: total ? 4 : 2 }}>
@@ -78,8 +79,8 @@ export function AdminOverview() {
   if (q.isLoading) return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-24 rounded-3xl" />)}</div>;
   if (q.error || !q.data) return <QueryError error={q.error} onRetry={() => q.refetch()} />;
   const s = q.data;
-  const pending = s.pending.hotels + s.pending.restaurants + s.pending.homeKitchens + s.pending.busOperators;
-  const revenue = s.revenue.hotel + s.revenue.bus + s.revenue.food;
+  const pending = s.pending.hotels + s.pending.restaurants + s.pending.homeKitchens + s.pending.busOperators + s.pending.shops;
+  const revenue = s.revenue.hotel + s.revenue.bus + s.revenue.food + s.revenue.shop;
   return (
     <div className="flex flex-col gap-6">
       <h1 className="heading-5 text-ink">{t("admin.overview")}</h1>
@@ -89,11 +90,12 @@ export function AdminOverview() {
         <Kpi tone="shop" icon={<CurrencyCircleDollar className="size-6" weight="duotone" />} label={t("admin.revenue")} value={money(revenue)} />
         <Kpi tone="warning" icon={<HourglassMedium className="size-6" weight="duotone" />} label={t("admin.pending")} value={num(pending)} href="/admin/hotels" />
         <Kpi tone={s.errorsLast24h ? "danger" : "success"} icon={<Pulse className="size-6" weight="duotone" />} label={t("admin.errors")} value={num(s.errorsLast24h)} href="/admin/logs" />
-        <div className="card grid grid-cols-3 divide-x divide-line p-0">
+        <div className="card grid grid-cols-4 divide-x divide-line p-0">
           {[
             { icon: Bus, tone: "text-bus", v: s.bookings.bus, href: "/admin/bus-tickets" },
             { icon: Bed, tone: "text-stay", v: s.bookings.hotel, href: "/admin/hotel-bookings" },
             { icon: BowlFood, tone: "text-food", v: s.bookings.food, href: "/admin/food-orders" },
+            { icon: Storefront, tone: "text-shop", v: s.bookings.shop, href: "/admin/shop-orders" },
           ].map((x) => (
             <Link key={x.href} href={x.href} className="flex flex-col items-center justify-center gap-1 p-4 hover:bg-surface-2/60">
               <x.icon className={`size-5 ${x.tone}`} weight="duotone" />

@@ -23,6 +23,7 @@ export function Footer() {
           <Link href="/bus" className="hover:text-ink">{t("nav.bus")}</Link>
           <Link href="/hotels" className="hover:text-ink">{t("nav.hotels")}</Link>
           <Link href="/food" className="hover:text-ink">{t("nav.food")}</Link>
+          <Link href="/shops" className="hover:text-ink">{t("nav.shops")}</Link>
         </nav>
       </div>
     </footer>

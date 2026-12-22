@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bus, Bed, BowlFood, MapTrifold, Sparkle, Ticket, SquaresFour, ShieldCheck, SignOut, UserCircle, Compass } from "@phosphor-icons/react";
+import { Bus, Bed, BowlFood, MapTrifold, Sparkle, Storefront, Ticket, SquaresFour, ShieldCheck, SignOut, UserCircle, Compass } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import type { TKey } from "@/lib/i18n/dictionary";
@@ -17,6 +17,7 @@ const links: { href: string; key: TKey; icon: typeof Bus; color: string }[] = [
   { href: "/bus", key: "nav.bus", icon: Bus, color: "text-bus" },
   { href: "/hotels", key: "nav.hotels", icon: Bed, color: "text-stay" },
   { href: "/food", key: "nav.food", icon: BowlFood, color: "text-food" },
+  { href: "/shops", key: "nav.shops", icon: Storefront, color: "text-shop" },
   { href: "/assistant", key: "nav.assistant", icon: Sparkle, color: "text-plan" },
 ];
 
@@ -115,7 +116,7 @@ export function Navbar() {
             <span className="title-3 font-semibold text-ink">{t("brand.name")}</span>
           </Link>
 
-          <ul className="hidden items-center gap-1 lg:flex">
+          <ul className="hidden items-center gap-1 xl:flex">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
@@ -144,7 +145,7 @@ export function Navbar() {
               </div>
             )}
             <AccountMenu />
-            <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t("nav.menu")} className="inline-flex size-10 items-center justify-center rounded-xl text-ink hover:bg-surface-2 lg:hidden">
+            <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t("nav.menu")} className="inline-flex size-10 items-center justify-center rounded-xl text-ink hover:bg-surface-2 xl:hidden">
               <MenuIcon open={open} />
             </button>
           </div>
@@ -153,7 +154,7 @@ export function Navbar() {
 
       <AnimatePresence>
         {open && (
-          <motion.div className="fixed inset-0 z-30 bg-bg/95 px-6 pt-28 pb-10 backdrop-blur-2xl lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+          <motion.div className="fixed inset-0 z-30 bg-bg/95 px-6 pt-28 pb-10 backdrop-blur-2xl xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
             <ul className="flex flex-col gap-2">
               {links.map((l, i) => (
                 <motion.li key={l.href} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.06, 0.4), duration: 0.5, ease }}>

@@ -19,10 +19,10 @@ export default function LeafletMap({ points, center, zoom = 12, className }: { p
   const { resolvedTheme } = useTheme();
   const first = points[0];
   const c: [number, number] = center ?? (first ? [first.lat, first.lng] : [21.4272, 92.0058]);
-  const tiles = resolvedTheme === "dark" ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png" : "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  const dark = resolvedTheme === "dark";
   return (
-    <MapContainer center={c} zoom={zoom} scrollWheelZoom={false} className={className} style={{ height: "100%", width: "100%" }}>
-      <TileLayer key={tiles} url={tiles} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; CARTO' />
+    <MapContainer center={c} zoom={zoom} scrollWheelZoom={false} className={`${className ?? ""} ${dark ? "map-dark" : ""}`} style={{ height: "100%", width: "100%" }}>
+      <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" maxZoom={19} attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
       {points.map((p) => (
         <Marker key={p.id} position={[p.lat, p.lng]} icon={pin(p.color ?? "#0e7c86")}>
           <Popup>{p.href ? <a href={p.href}>{p.label}</a> : p.label}</Popup>

@@ -7,7 +7,7 @@ import { EmptyState, PageHeader, Reveal, Tabs } from "@/components/ui/misc";
 import { CardGridSkeleton, DishCard, KitchenCard, RestaurantCard } from "@/components/shared/cards";
 import { QueryError } from "@/components/shared/query-state";
 import { useKitchens, useRestaurants, useTodayDishes } from "../queries";
-import { CartButton } from "./cart-drawer";
+import { CartButton } from "../cart/cart-drawer";
 
 type Tab = "home" | "restaurants";
 

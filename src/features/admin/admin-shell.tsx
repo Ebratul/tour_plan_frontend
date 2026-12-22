@@ -10,7 +10,7 @@ import { tones } from "@/components/ui/misc";
 import { RESOURCES, type Resource } from "../manage/config";
 import { ICONS, type IconName } from "../manage/icons";
 
-const GROUPS: Resource["group"][] = ["people", "content", "stays", "food", "transport", "system"];
+const GROUPS: Resource["group"][] = ["people", "content", "stays", "food", "shops", "transport", "system"];
 
 function NavItem({ href, icon, label, tone, active }: { href: string; icon: IconName; label: string; tone: keyof typeof tones; active: boolean }) {
   const Icon = ICONS[icon];

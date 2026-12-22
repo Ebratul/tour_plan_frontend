@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api";
-import type { BusTrip, Destination, District, Dish, Hotel, HomeKitchen, Restaurant } from "@/lib/types";
+import type { BusTrip, Destination, District, Dish, Hotel, HomeKitchen, Product, Restaurant, Shop } from "@/lib/types";
 
 type Q = Record<string, string | number | boolean | undefined>;
 
@@ -19,3 +19,5 @@ export const useTodayDishes = (q: Q = {}) => useList<Dish>("dishes-today", "/dis
 export const useRestaurants = (q: Q = {}) => useList<Restaurant>("restaurants", "/restaurants", { limit: 24, ...q });
 export const useKitchens = (q: Q = {}) => useList<HomeKitchen>("kitchens", "/home-kitchens", { limit: 24, ...q });
 export const useTrips = (q: Q, enabled: boolean) => useList<BusTrip>("trips", "/bus-trips", { limit: 50, sortBy: "departureAt", sortOrder: "asc", ...q }, enabled);
+export const useShops = (q: Q = {}) => useList<Shop>("shops", "/shops", { limit: 24, ...q });
+export const useProducts = (q: Q = {}) => useList<Product>("products", "/products", { limit: 24, ...q });

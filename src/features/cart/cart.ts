@@ -4,40 +4,40 @@ import { useCallback, useSyncExternalStore } from "react";
 import type { Localized } from "@/lib/utils";
 
 export interface CartItem { itemId: string; name: Localized; price: number; qty: number; max?: number }
-export interface Cart { vendorType: "RESTAURANT" | "HOME_KITCHEN"; vendorId: string; vendorName: Localized; vendorSlug: string; items: CartItem[] }
+export interface Cart { vendorType: "RESTAURANT" | "HOME_KITCHEN" | "SHOP"; vendorId: string; vendorName: Localized; vendorSlug: string; items: CartItem[] }
 
-const KEY = "tp_cart";
-const listeners = new Set<() => void>();
-let cachedRaw: string | null = null;
-let cached: Cart | null = null;
 
-const read = (): Cart | null => {
-  const raw = localStorage.getItem(KEY);
-  if (raw === cachedRaw) return cached;
-  cachedRaw = raw;
-  try {
-    cached = raw ? (JSON.parse(raw) as Cart) : null;
-  } catch {
-    cached = null;
-  }
-  return cached;
-};
-const write = (c: Cart | null) => {
-  if (c && c.items.length) localStorage.setItem(KEY, JSON.stringify(c));
-  else localStorage.removeItem(KEY);
-  listeners.forEach((l) => l());
-};
-const subscribe = (cb: () => void) => {
-  listeners.add(cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    listeners.delete(cb);
-    window.removeEventListener("storage", cb);
+/** A cart in localStorage that holds items from one vendor at a time. */
+export function createCart(KEY: string) {
+  const listeners = new Set<() => void>();
+  let cachedRaw: string | null = null;
+  let cached: Cart | null = null;
+  const read = (): Cart | null => {
+    const raw = localStorage.getItem(KEY);
+    if (raw === cachedRaw) return cached;
+    cachedRaw = raw;
+    try {
+      cached = raw ? (JSON.parse(raw) as Cart) : null;
+    } catch {
+      cached = null;
+    }
+    return cached;
   };
-};
+  const write = (c: Cart | null) => {
+    if (c && c.items.length) localStorage.setItem(KEY, JSON.stringify(c));
+    else localStorage.removeItem(KEY);
+    listeners.forEach((l) => l());
+  };
+  const subscribe = (cb: () => void) => {
+    listeners.add(cb);
+    window.addEventListener("storage", cb);
+    return () => {
+      listeners.delete(cb);
+      window.removeEventListener("storage", cb);
+    };
+  };
 
-/** One cart, one vendor: orders are cooked and delivered by a single kitchen. */
-export function useCart() {
+  return function useCart() {
   const cart = useSyncExternalStore(subscribe, read, () => null);
 
   const add = useCallback((vendor: Omit<Cart, "items">, item: Omit<CartItem, "qty">): "added" | "conflict" => {
@@ -61,4 +61,10 @@ export function useCart() {
   const total = cart?.items.reduce((s, i) => s + i.price * i.qty, 0) ?? 0;
   const count = cart?.items.reduce((s, i) => s + i.qty, 0) ?? 0;
   return { cart, add, setQty, clear, total, count };
+  };
 }
+
+/** Food: one kitchen or restaurant per order. */
+export const useCart = createCart("tp_cart");
+/** Shops: one shop per order. */
+export const useShopCart = createCart("tp_shop_cart");

@@ -29,7 +29,7 @@ export interface Resource {
   title: Localized;
   tone: Tone;
   icon: string;
-  group: "people" | "content" | "stays" | "food" | "transport" | "system";
+  group: "people" | "content" | "stays" | "food" | "shops" | "transport" | "system";
   columns: Column[];
   fields: Field[];
   /** Roles that manage their own rows (scope=mine). Admin always sees everything. */
@@ -226,6 +226,40 @@ export const RESOURCES: Resource[] = [
   {
     slug: "food-orders", path: "/food-orders", title: L("Food orders", "খাবারের অর্ডার"), tone: "food", icon: "bag", group: "food", scoped: true, remove: true, statuses: ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"], vendorStatus: true, vendorRoles: ["RESTAURANT_OWNER", "HOME_COOK"],
     columns: [{ key: "vendorName", label: L("Vendor", "বিক্রেতা") }, { key: "user.name", label: L("Customer", "ক্রেতা") }, { key: "phone", label: L("Phone", "ফোন") }, { key: "items", label: L("Items", "আইটেম"), type: "list" }, { key: "total", label: L("Total", "মোট"), type: "money" }, statusCol, { key: "createdAt", label: L("Time", "সময়"), type: "datetime" }],
+    fields: [],
+  },
+  {
+    slug: "shops", path: "/shops", title: L("Shops", "দোকান"), tone: "shop", icon: "store", group: "shops", scoped: true, create: true, vendorCreate: true, edit: true, remove: true, vendorRemove: true, statuses: LISTING, vendorRoles: ["SHOP_OWNER"],
+    columns: [{ key: "images", label: L("Photo", "ছবি"), type: "image" }, nameCol, { key: "category", label: L("Category", "ক্যাটাগরি") }, { key: "destination.name", label: L("Destination", "গন্তব্য"), type: "localized" }, statusCol],
+    fields: [
+      name, destination,
+      { key: "description", label: L("Description", "বর্ণনা"), type: "localizedLong", required: true, full: true },
+      { key: "category", label: L("Category", "ক্যাটাগরি"), type: "select", options: ["Souvenir", "Dry fish", "Clothing", "Handicraft", "Pearl and jewellery", "Beach gear", "Grocery", "Pharmacy", "Other"], defaultValue: "Souvenir", required: true },
+      { key: "phone", label: L("Phone", "ফোন"), type: "tel" },
+      { key: "address", label: L("Address", "ঠিকানা"), type: "text", required: true, full: true },
+      ...geo,
+      { key: "deliveryRadiusKm", label: L("Delivery radius (km)", "ডেলিভারি দূরত্ব (কিমি)"), type: "number", defaultValue: 5 },
+      { key: "images", label: L("Photos", "ছবি"), type: "images", full: true },
+      listingStatus,
+    ],
+  },
+  {
+    slug: "products", path: "/products", title: L("Products", "পণ্য"), tone: "shop", icon: "tag", group: "shops", scoped: true, create: true, vendorCreate: true, edit: true, remove: true, vendorRemove: true, vendorRoles: ["SHOP_OWNER"],
+    columns: [{ key: "images", label: L("Photo", "ছবি"), type: "image" }, nameCol, { key: "shop.name", label: L("Shop", "দোকান"), type: "localized" }, { key: "price", label: L("Price", "দাম"), type: "money" }, { key: "stock", label: L("Stock", "স্টক") }, { key: "isActive", label: L("On sale", "বিক্রি চলছে"), type: "boolean" }],
+    fields: [
+      { key: "shopId", label: L("Shop", "দোকান"), type: "relation", required: true, relation: { path: "/shops", label: "name", scoped: true } },
+      name,
+      { key: "description", label: L("Description", "বর্ণনা"), type: "localizedLong", required: true, full: true },
+      { key: "category", label: L("Category", "ক্যাটাগরি"), type: "text", defaultValue: "General" },
+      { key: "price", label: L("Price", "দাম"), type: "money", required: true },
+      { key: "stock", label: L("Stock", "স্টক"), type: "number", required: true, defaultValue: 10 },
+      { key: "isActive", label: L("On sale", "বিক্রি চলছে"), type: "boolean", defaultValue: true },
+      { key: "images", label: L("Photos", "ছবি"), type: "images", full: true },
+    ],
+  },
+  {
+    slug: "shop-orders", path: "/shop-orders", title: L("Shop orders", "দোকানের অর্ডার"), tone: "shop", icon: "bag", group: "shops", scoped: true, remove: true, statuses: ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"], vendorStatus: true, vendorRoles: ["SHOP_OWNER"],
+    columns: [{ key: "shopName", label: L("Shop", "দোকান") }, { key: "user.name", label: L("Customer", "ক্রেতা") }, { key: "phone", label: L("Phone", "ফোন") }, { key: "items", label: L("Items", "আইটেম"), type: "list" }, { key: "total", label: L("Total", "মোট"), type: "money" }, statusCol, { key: "createdAt", label: L("Time", "সময়"), type: "datetime" }],
     fields: [],
   },
   {

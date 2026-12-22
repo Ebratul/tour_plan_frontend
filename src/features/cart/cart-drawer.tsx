@@ -12,44 +12,55 @@ import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/dialog";
 import { Input, Textarea } from "@/components/ui/field";
 import { EmptyState } from "@/components/ui/misc";
-import { useCart } from "./cart";
+import { useCart, useShopCart, type Cart } from "./cart";
 
-export function CartButton() {
+type Kind = "food" | "shop";
+const KIND = {
+  food: { useHook: useCart, bag: "food.cart", done: "food.ordered", tab: "orders", color: "bg-food" },
+  shop: { useHook: useShopCart, bag: "shop.bag", done: "shop.ordered", tab: "shop", color: "bg-shop" },
+} as const;
+
+const orderRequest = (cart: Cart, form: { deliveryAddress: string; phone: string; note?: string }) =>
+  cart.vendorType === "SHOP"
+    ? api.post("/shop-orders", { shopId: cart.vendorId, items: cart.items.map((i) => ({ productId: i.itemId, qty: i.qty })), ...form })
+    : api.post("/food-orders", { vendorType: cart.vendorType, vendorId: cart.vendorId, items: cart.items.map((i) => ({ itemId: i.itemId, qty: i.qty })), ...form });
+
+export function CartButton({ kind = "food" }: { kind?: Kind }) {
   const { t, money, num } = useI18n();
-  const { count, total } = useCart();
+  const { count, total } = KIND[kind].useHook();
   const [open, setOpen] = useState(false);
   return (
     <>
       {count > 0 && (
-        <button onClick={() => setOpen(true)} className="fixed bottom-4 left-1/2 z-40 inline-flex h-14 -translate-x-1/2 items-center gap-3 rounded-2xl bg-food px-5 text-white shadow-lift transition-transform duration-500 ease-out-soft hover:-translate-y-0.5 active:scale-95">
+        <button onClick={() => setOpen(true)} className={`fixed bottom-4 left-1/2 z-40 inline-flex h-14 -translate-x-1/2 items-center gap-3 rounded-2xl ${KIND[kind].color} px-5 text-white shadow-lift transition-transform duration-500 ease-out-soft hover:-translate-y-0.5 active:scale-95`}>
           <ShoppingBag className="size-5" weight="fill" />
-          <span className="button-sm">{t("food.cart")} · {num(count)}</span>
+          <span className="button-sm">{t(KIND[kind].bag)} · {num(count)}</span>
           <span className="h-5 w-px bg-white/40" aria-hidden />
           <span className="button-sm">{money(total)}</span>
         </button>
       )}
-      <CartDrawer open={open} onClose={() => setOpen(false)} />
+      <CartDrawer kind={kind} open={open} onClose={() => setOpen(false)} />
     </>
   );
 }
 
-export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function CartDrawer({ kind = "food", open, onClose }: { kind?: Kind; open: boolean; onClose: () => void }) {
   const { t, l, money, num } = useI18n();
   const { user } = useAuth();
   const router = useRouter();
-  const { cart, setQty, clear, total } = useCart();
+  const { cart, setQty, clear, total } = KIND[kind].useHook();
   const [address, setAddress] = useState("");
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const order = useMutation({
-    mutationFn: () => api.post("/food-orders", { vendorType: cart!.vendorType, vendorId: cart!.vendorId, items: cart!.items.map((i) => ({ itemId: i.itemId, qty: i.qty })), deliveryAddress: address, phone, note: note || undefined }),
+    mutationFn: () => orderRequest(cart!, { deliveryAddress: address, phone, note: note || undefined }),
     onSuccess: () => {
-      toast.success(t("food.ordered"));
+      toast.success(t(KIND[kind].done));
       clear();
       onClose();
-      router.push("/account?tab=orders");
+      router.push(`/account?tab=${KIND[kind].tab}`);
     },
     onError: (err) => {
       if (!(err instanceof ApiError)) return;
@@ -62,7 +73,7 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
     <Drawer
       open={open}
       onClose={onClose}
-      title={cart ? l(cart.vendorName) : t("food.cart")}
+      title={cart ? l(cart.vendorName) : t(KIND[kind].bag)}
       closeLabel={t("common.close")}
       footer={
         cart &&

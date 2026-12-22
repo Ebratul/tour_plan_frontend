@@ -4,22 +4,22 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Bed, BowlFood, Bus, Ticket } from "@phosphor-icons/react";
+import { Bed, BowlFood, Bus, Storefront, Ticket } from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
-import type { BusTicket, FoodOrder, HotelBooking } from "@/lib/types";
+import type { BusTicket, FoodOrder, HotelBooking, ShopOrder } from "@/lib/types";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { EmptyState, IconTile, PageHeader, Skeleton, StatusBadge, Tabs } from "@/components/ui/misc";
 import { QueryError } from "@/components/shared/query-state";
 
-type Tab = "tickets" | "stays" | "orders";
+type Tab = "tickets" | "stays" | "orders" | "shop";
 
 function useMine<T>(path: string, enabled: boolean) {
   return useQuery({ queryKey: ["mine", path], queryFn: async () => (await api.get<T[]>(path, { limit: 50 })).data, enabled });
 }
 
-function Row({ tone, icon, title, meta, side, action }: { tone: "bus" | "stay" | "food"; icon: React.ReactNode; title: string; meta: React.ReactNode; side: React.ReactNode; action?: React.ReactNode }) {
+function Row({ tone, icon, title, meta, side, action }: { tone: "bus" | "stay" | "food" | "shop"; icon: React.ReactNode; title: string; meta: React.ReactNode; side: React.ReactNode; action?: React.ReactNode }) {
   return (
     <li className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
       <IconTile tone={tone}>{icon}</IconTile>
@@ -38,10 +38,11 @@ export function AccountView() {
   const params = useSearchParams();
   const router = useRouter();
   const qc = useQueryClient();
-  const tab = (["tickets", "stays", "orders"].includes(params.get("tab") ?? "") ? params.get("tab") : "tickets") as Tab;
+  const tab = (["tickets", "stays", "orders", "shop"].includes(params.get("tab") ?? "") ? params.get("tab") : "tickets") as Tab;
   const tickets = useMine<BusTicket>("/bus-tickets/my", tab === "tickets");
   const stays = useMine<HotelBooking>("/hotel-bookings/my", tab === "stays");
   const orders = useMine<FoodOrder>("/food-orders/my", tab === "orders");
+  const shopOrders = useMine<ShopOrder>("/shop-orders/my", tab === "shop");
   const [confirm, setConfirm] = useState<{ path: string; label: string } | null>(null);
 
   const cancel = useMutation({
@@ -60,7 +61,7 @@ export function AccountView() {
   );
 
   const body = () => {
-    const active = tab === "tickets" ? tickets : tab === "stays" ? stays : orders;
+    const active = tab === "tickets" ? tickets : tab === "stays" ? stays : tab === "shop" ? shopOrders : orders;
     if (active.isLoading) return Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="h-24 w-full rounded-3xl" />);
     if (active.error) return <QueryError error={active.error} onRetry={() => active.refetch()} />;
     if (tab === "tickets") {
@@ -82,6 +83,17 @@ export function AccountView() {
           meta={<>{l(b.room.title)} · {date(b.checkIn)} → {date(b.checkOut)} · {b.guests} {t("common.guests")}</>}
           side={<>{status(b.status)}<span className="title-3 text-ink">{money(b.totalAmount)}</span></>}
           action={["PENDING", "CONFIRMED"].includes(b.status) ? cancelBtn(`/hotel-bookings/${b.id}/cancel`, l(b.hotel.name)) : undefined}
+        />
+      ));
+    }
+    if (tab === "shop") {
+      if (!shopOrders.data?.length) return <EmptyState tone="shop" icon={<Storefront className="size-7" weight="duotone" />} title={t("account.noShopOrders")} action={<ButtonLink href="/shops">{t("nav.shops")}</ButtonLink>} />;
+      return shopOrders.data.map((o) => (
+        <Row key={o.id} tone="shop" icon={<Storefront className="size-6" weight="duotone" />}
+          title={o.shopName}
+          meta={<>{date(o.createdAt)} · {time(o.createdAt)} · {o.items.map((i) => `${l(i.name)} × ${i.qty}`).join(", ")}</>}
+          side={<>{status(o.status)}<span className="title-3 text-ink">{money(o.total)}</span></>}
+          action={["PLACED", "ACCEPTED"].includes(o.status) ? cancelBtn(`/shop-orders/${o.id}/cancel`, o.shopName) : undefined}
         />
       ));
     }
@@ -107,6 +119,7 @@ export function AccountView() {
             { value: "tickets", label: t("account.tickets"), icon: <Bus className="size-4" weight="duotone" /> },
             { value: "stays", label: t("account.stays"), icon: <Bed className="size-4" weight="duotone" /> },
             { value: "orders", label: t("account.orders"), icon: <BowlFood className="size-4" weight="duotone" /> },
+            { value: "shop", label: t("account.shopOrders"), icon: <Storefront className="size-4" weight="duotone" /> },
           ]}
         />
       </div>

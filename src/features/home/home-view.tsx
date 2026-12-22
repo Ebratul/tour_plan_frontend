@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ArrowRight, Bed, Bus, BowlFood, CookingPot, MapTrifold, Sparkle } from "@phosphor-icons/react";
+import { ArrowRight, Bed, Bus, BowlFood, CookingPot, MapTrifold, Sparkle, Storefront } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import type { TKey } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ const categories: { href: string; key: string; icon: typeof Bus; tone: Tone }[] 
   { href: "/hotels", key: "hotel", icon: Bed, tone: "stay" },
   { href: "/food?tab=restaurants", key: "food", icon: BowlFood, tone: "food" },
   { href: "/food", key: "home", icon: CookingPot, tone: "home" },
+  { href: "/shops", key: "shop", icon: Storefront, tone: "shop" },
   { href: "/destinations", key: "place", icon: MapTrifold, tone: "place" },
   { href: "/assistant", key: "ai", icon: Sparkle, tone: "plan" },
 ];
@@ -71,7 +72,7 @@ export function HomeView() {
       {/* Categories */}
       <section className="container-page py-12" aria-labelledby="cat-title">
         <h2 id="cat-title" className="sr-only">{t("home.categories")}</h2>
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-6 xl:grid-cols-7">
           {categories.map((c, i) => (
             <Reveal key={c.key} delay={Math.min(i * 0.05, 0.3)} className="h-full">
               <Link href={c.href} className="card lift group flex h-full flex-col gap-4 p-5">

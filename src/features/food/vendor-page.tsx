@@ -13,8 +13,8 @@ import { DishCard } from "@/components/shared/cards";
 import { Photo } from "@/components/shared/media";
 import { QueryError } from "@/components/shared/query-state";
 import { useDetail } from "../queries";
-import { useCart, type Cart, type CartItem } from "./cart";
-import { CartButton } from "./cart-drawer";
+import { useCart, type Cart, type CartItem } from "../cart/cart";
+import { CartButton } from "../cart/cart-drawer";
 
 export function VendorPage({ type, slug }: { type: "RESTAURANT" | "HOME_KITCHEN"; slug: string }) {
   const { t, l, money } = useI18n();
