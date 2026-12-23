@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowsClockwise, Brain, Database, Gear, Graph, Lightning, Ticket } from "@phosphor-icons/react";
+import { ArrowsClockwise, Brain, CloudArrowUp, CreditCard, Database, Gear, Graph, Lightning, Ticket } from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { TKey } from "@/lib/i18n/dictionary";
@@ -24,6 +24,8 @@ const GROUP_META: Record<string, { icon: typeof Brain; tone: Tone }> = {
   langsmith: { icon: Lightning, tone: "shop" },
   site: { icon: Gear, tone: "neutral" },
   booking: { icon: Ticket, tone: "stay" },
+  payment: { icon: CreditCard, tone: "food" },
+  storage: { icon: CloudArrowUp, tone: "place" },
 };
 
 function AgentPanel() {
@@ -94,7 +96,7 @@ export function SettingsView() {
       case "select":
         return <Select label={s.label} value={String(v ?? "")} onChange={(e) => set(e.target.value)} options={(s.options ?? []).map((o) => ({ value: o, label: o }))} hint={s.description} />;
       case "secret":
-        return <Input label={s.label} type="password" autoComplete="off" value={String(v ?? "")} onFocus={() => String(v).startsWith("••••") && set("")} onChange={(e) => set(e.target.value)} placeholder={s.isSet ? "••••••••" : "sk-…"} hint={t("admin.secretHint")} />;
+        return <Input label={s.label} type="password" autoComplete="off" value={String(v ?? "")} onFocus={() => String(v).startsWith("••••") && set("")} onChange={(e) => set(e.target.value)} placeholder={s.isSet ? "••••••••" : ""} hint={t("admin.secretHint")} />;
       case "number":
         return <Input label={s.label} type="number" step="any" value={String(v ?? "")} onChange={(e) => set(e.target.value === "" ? "" : Number(e.target.value))} hint={s.description} />;
       default:

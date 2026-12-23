@@ -310,8 +310,8 @@ export const RESOURCES: Resource[] = [
     fields: [],
   },
   {
-    slug: "payments", path: "/payments", title: L("Payments", "পেমেন্ট"), tone: "brand", icon: "money", group: "trips", remove: true, statuses: ["PAID", "REFUNDED"],
-    columns: [{ key: "txnId", label: L("Transaction", "লেনদেন") }, { key: "user.name", label: L("Paid by", "পরিশোধকারী") }, { key: "purpose", label: L("For", "কিসের জন্য"), type: "status" }, { key: "method", label: L("Method", "মাধ্যম") }, { key: "amount", label: L("Amount", "পরিমাণ"), type: "money" }, statusCol, { key: "createdAt", label: L("Time", "সময়"), type: "datetime" }],
+    slug: "payments", path: "/payments", title: L("Payments", "পেমেন্ট"), tone: "brand", icon: "money", group: "trips", remove: true, statuses: ["REFUNDED"],
+    columns: [{ key: "txnId", label: L("Transaction", "লেনদেন") }, { key: "user.name", label: L("Paid by", "পরিশোধকারী") }, { key: "purpose", label: L("For", "কিসের জন্য"), type: "status" }, { key: "provider", label: L("Gateway", "গেটওয়ে") }, { key: "method", label: L("Method", "মাধ্যম") }, { key: "gatewayTxnId", label: L("Gateway ref", "গেটওয়ে রেফ") }, { key: "amount", label: L("Amount", "পরিমাণ"), type: "money" }, statusCol, { key: "createdAt", label: L("Time", "সময়"), type: "datetime" }],
     fields: [],
   },
   {

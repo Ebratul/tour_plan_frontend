@@ -74,5 +74,7 @@ export type ReviewTarget = "HOTEL" | "RESTAURANT" | "HOME_KITCHEN" | "SHOP" | "B
 export interface Review { id: string; userId: string; targetType: ReviewTarget; targetId: string; rating: number; comment: string; status: string; createdAt: string; user: { id: string; name: string; avatarUrl: string | null } }
 export interface ReviewSummary { average: number; count: number; distribution: number[] }
 export type PaymentPurpose = "HOTEL_BOOKING" | "BUS_TICKET" | "FOOD_ORDER" | "SHOP_ORDER";
-export interface Payment { id: string; purpose: PaymentPurpose; refId: string; amount: number; method: string; txnId: string; status: "PAID" | "FAILED" | "REFUNDED"; createdAt: string }
+export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "CANCELLED" | "REFUNDED" | "REFUND_PENDING";
+export type PaymentGateway = "BKASH" | "SSLCOMMERZ" | "DEMO";
+export interface Payment { id: string; purpose: PaymentPurpose; refId: string; amount: number; provider: string; method: string; txnId: string; gatewayTxnId: string | null; failureReason: string | null; status: PaymentStatus; paidAt: string | null; createdAt: string }
 export interface AppNotification { id: string; type: string; title: Localized; body: Localized; href: string | null; readAt: string | null; createdAt: string }
