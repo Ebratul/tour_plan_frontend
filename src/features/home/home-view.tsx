@@ -7,10 +7,11 @@ import type { TKey } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal, SectionHeader, tones, type Tone } from "@/components/ui/misc";
-import { CardGridSkeleton, DestinationCard, DishCard, HotelCard } from "@/components/shared/cards";
+import { CardGridSkeleton, DishCard, HotelCard } from "@/components/shared/cards";
 import { useDestinations, useHotels, useTodayDishes } from "../queries";
 import { Hero } from "./hero";
 import { Tagline } from "./tagline";
+import { DestinationsByDivision, TrendingDestinations, TravelInfo, TripsByInterest, WhyUs } from "./sections";
 
 const categories: { href: string; key: string; icon: typeof Bus; tone: Tone }[] = [
   { href: "/bus", key: "bus", icon: Bus, tone: "bus" },
@@ -25,7 +26,10 @@ const categories: { href: string; key: string; icon: typeof Bus; tone: Tone }[] 
 
 export function HomeView() {
   const { t } = useI18n();
-  const destinations = useDestinations({ isFeatured: true, limit: 6 });
+  const destinations = useDestinations({ limit: 100 });
+  const all = destinations.data?.data ?? [];
+  // featured first, then the ones with most to see
+  const trending = [...all].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || (b._count?.attractions ?? 0) - (a._count?.attractions ?? 0)).slice(0, 10);
   const hotels = useHotels({ sortBy: "value", limit: 3 });
   const dishes = useTodayDishes({ limit: 3 });
 
@@ -53,23 +57,8 @@ export function HomeView() {
         </div>
       </section>
 
-      {/* Destinations */}
-      <section className="container-page flex flex-col gap-8 py-12 lg:py-16">
-        <Reveal>
-          <SectionHeader title={t("home.featured")} action={<ButtonLink href="/destinations" variant="secondary" size="sm" icon={<ArrowRight className="size-4" />}>{t("common.viewAll")}</ButtonLink>} />
-        </Reveal>
-        {destinations.isLoading ? (
-          <CardGridSkeleton count={6} />
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-            {destinations.data?.data.slice(0, 6).map((d, i) => (
-              <Reveal key={d.id} delay={Math.min(i * 0.06, 0.3)} className="h-full">
-                <DestinationCard d={d} />
-              </Reveal>
-            ))}
-          </div>
-        )}
-      </section>
+      <TrendingDestinations items={trending} loading={destinations.isLoading} />
+      <DestinationsByDivision items={all} loading={destinations.isLoading} />
 
       {/* Tagline */}
       <section className="container-page py-16 lg:py-24">
@@ -77,6 +66,8 @@ export function HomeView() {
           <Tagline text={t("home.tagline")} />
         </div>
       </section>
+
+      <TripsByInterest items={all} loading={destinations.isLoading} />
 
       {/* Best value hotels */}
       <section className="container-page flex flex-col gap-8 py-12 lg:py-16">
@@ -116,28 +107,8 @@ export function HomeView() {
         </section>
       )}
 
-      {/* Steps */}
-      <section className="container-page py-12 lg:py-16">
-        <Reveal>
-          <SectionHeader title={t("home.steps")} className="mb-8" />
-        </Reveal>
-        <ol className="grid gap-4 sm:gap-6 md:grid-cols-3">
-          {([1, 2, 3] as const).map((n, i) => {
-            const tone = (["bus", "stay", "food"] as const)[i]!;
-            return (
-              <Reveal key={n} delay={i * 0.08} className="h-full">
-                <li className="card flex h-full flex-col gap-4 p-6">
-                  <span className={cn("inline-flex size-10 items-center justify-center rounded-xl title-3", tones[tone])}>{n}</span>
-                  <div className="flex flex-col gap-1">
-                    <p className="title-2 text-ink">{t(`home.step${n}` as TKey)}</p>
-                    <p className="body-6 text-muted">{t(`home.step${n}.d` as TKey)}</p>
-                  </div>
-                </li>
-              </Reveal>
-            );
-          })}
-        </ol>
-      </section>
+      <TravelInfo />
+      <WhyUs />
 
       {/* CTA */}
       <section className="container-page py-12">

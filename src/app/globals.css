@@ -175,3 +175,6 @@ body {
 .hero-progress { transform-origin: left; animation: hero-progress linear forwards; }
 @keyframes hero-progress-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .hero-progress-y { transform-origin: top; animation: hero-progress-y linear forwards; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

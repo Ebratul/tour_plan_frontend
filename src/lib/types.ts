@@ -19,7 +19,7 @@ export interface Dish { id: string; kitchenId: string; name: Localized; mealType
 export interface HomeKitchen { id: string; slug: string; name: Localized; story: Localized; address: string; images: string[]; avgRating: number; phone?: string; dishes?: Dish[]; status: ListingStatus; deliveryRadiusKm: number }
 export interface Destination {
   id: string; slug: string; name: Localized; summary: Localized; description: Localized; coverImage?: string; gallery: string[]; bestTime?: Localized; avgBudgetPerDay: number;
-  lat: number; lng: number; isFeatured: boolean; district?: { id: string; name: Localized; slug: string };
+  lat: number; lng: number; isFeatured: boolean; tags?: string[]; district?: { id: string; name: Localized; slug: string; division?: string }; _count?: { attractions: number; hotels: number };
   attractions?: Attraction[]; famousFoods?: FamousFood[]; hotels?: Hotel[]; restaurants?: Restaurant[]; homeKitchens?: HomeKitchen[];
 }
 export interface BusTrip {

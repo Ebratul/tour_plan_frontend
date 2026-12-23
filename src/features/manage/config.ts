@@ -90,6 +90,7 @@ export const RESOURCES: Resource[] = [
       { key: "bestTime", label: L("Best time", "সেরা সময়"), type: "localized", full: true },
       { key: "avgBudgetPerDay", label: L("Budget a day", "দৈনিক বাজেট"), type: "money" },
       { key: "isFeatured", label: L("Featured", "ফিচারড"), type: "boolean" },
+      { key: "tags", label: L("Interests", "আগ্রহ"), type: "tags", full: true, placeholder: "beach, hill, tea, heritage, river, forest, island" },
       ...geo,
       { key: "coverImage", label: L("Cover photo", "কভার ছবি"), type: "image", full: true },
       { key: "gallery", label: L("Gallery", "গ্যালারি"), type: "images", full: true },
