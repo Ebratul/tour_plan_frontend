@@ -103,11 +103,11 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
             role="dialog"
             aria-modal="true"
             aria-label={t("nav.menu")}
-            initial={{ x: "100%" }}
+            initial={{ x: "-100%" }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            exit={{ x: "-100%" }}
             transition={{ duration: 0.5, ease }}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col bg-surface shadow-[-24px_0_64px_rgb(0_0_0/0.25)] sm:inset-y-3 sm:right-3 sm:rounded-3xl sm:ring-1 sm:ring-line"
+            className="fixed inset-y-0 left-0 z-50 flex w-full max-w-sm flex-col bg-surface shadow-[24px_0_64px_rgb(0_0_0/0.25)] sm:inset-y-3 sm:left-3 sm:rounded-3xl sm:ring-1 sm:ring-line"
           >
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
               <Link href="/" onClick={onClose} className="flex items-center gap-2.5" aria-label={t("brand.name")}>
@@ -122,7 +122,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
             <nav aria-label="Main" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 pb-4">
               <ul className="flex flex-col gap-0.5">
                 {links.map((l, i) => (
-                  <motion.li key={l.href} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.04, duration: 0.45, ease }}>
+                  <motion.li key={l.href} initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.04, duration: 0.45, ease }}>
                     <Link
                       href={l.href}
                       onClick={onClose}
@@ -224,10 +224,26 @@ export function Navbar() {
       </a>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
         <div className="container-page flex items-center justify-between gap-3 pt-4">
+          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setOpenAt(pathname)}
+            aria-expanded={open}
+            aria-haspopup="dialog"
+            aria-label={t("nav.menu")}
+            title={t("nav.menu")}
+            className={cn(pill(overPhoto), "pointer-events-auto h-12 gap-2 pr-4 pl-1.5 button-sm")}
+          >
+            <span className={cn("inline-flex size-9 items-center justify-center rounded-full", overPhoto ? "bg-white text-neutral-900" : "bg-ink text-bg")}>
+              <List className="size-4.5" weight="bold" />
+            </span>
+            <span className="hidden sm:inline">{t("nav.menu")}</span>
+          </button>
           <Link href="/" aria-label={t("brand.name")} className={cn(pill(overPhoto), "pointer-events-auto h-12 gap-2.5 pr-4 pl-1.5")}>
             <span className="inline-flex size-9 items-center justify-center rounded-full bg-brand text-white"><Compass className="size-5" weight="bold" /></span>
             <span className="title-3 font-semibold">{t("brand.name")}</span>
           </Link>
+          </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
             {user && (
@@ -235,26 +251,17 @@ export function Navbar() {
                 <NotificationBell />
               </div>
             )}
+            {user && (
+              <Link href="/account" aria-label={user.name} title={user.name} className={cn(pill(overPhoto), "h-12 w-12 justify-center")}>
+                <span className={cn("inline-flex size-9 items-center justify-center rounded-full title-4", overPhoto ? "bg-white text-neutral-900" : "bg-ink text-bg")}>{user.name.slice(0, 1).toUpperCase()}</span>
+              </Link>
+            )}
             {ready && !user && (
               <Link href="/login" className={cn(pill(overPhoto), "h-12 gap-2 px-5 button-sm hover:opacity-90")}>
                 <SignIn className="size-4.5" weight="bold" />
                 {t("nav.login")}
               </Link>
             )}
-            <button
-              type="button"
-              onClick={() => setOpenAt(pathname)}
-              aria-expanded={open}
-              aria-haspopup="dialog"
-              aria-label={t("nav.menu")}
-              title={t("nav.menu")}
-              className={cn(pill(overPhoto), "h-12 gap-2 pr-4 pl-1.5 button-sm")}
-            >
-              <span className={cn("inline-flex size-9 items-center justify-center rounded-full", overPhoto ? "bg-white text-neutral-900" : "bg-ink text-bg")}>
-                {user ? <span className="title-4">{user.name.slice(0, 1).toUpperCase()}</span> : <List className="size-4.5" weight="bold" />}
-              </span>
-              <span className="hidden sm:inline">{t("nav.menu")}</span>
-            </button>
           </div>
         </div>
       </header>
