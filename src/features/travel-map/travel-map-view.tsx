@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { FeatureCollection, Geometry } from "geojson";
@@ -29,6 +30,7 @@ export function TravelMapView() {
   const { t, l, num } = useI18n();
   const { user, ready } = useAuth();
   const qc = useQueryClient();
+  const router = useRouter();
   const [selected, setSelected] = useState<string | null>(null);
   const { data: districts = [] } = useDistricts();
   const destinations = useDestinations({ limit: 50 });
@@ -90,8 +92,7 @@ export function TravelMapView() {
                   <X className="size-5" />
                 </IconButton>
               </div>
-              {user ? (
-                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("map.title")}>
+              <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t("map.title")}>
                   {STATUSES.map((s) => {
                     const on = current === s.value;
                     return (
@@ -100,7 +101,15 @@ export function TravelMapView() {
                         role="radio"
                         aria-checked={on}
                         disabled={setMark.isPending}
-                        onClick={() => setMark.mutate({ slug: district.slug, status: on ? null : s.value })}
+                        onClick={() => {
+                          // Saving a mark needs an account: guests go to log in and come back here.
+                          if (!user) {
+                            toast.info(t("map.loginToSave"));
+                            router.push("/login?next=/map");
+                            return;
+                          }
+                          setMark.mutate({ slug: district.slug, status: on ? null : s.value });
+                        }}
                         className={cn("flex min-h-11 flex-col items-center gap-1 rounded-xl border px-2 py-2.5 caption-3 transition-colors duration-300", on ? "border-transparent text-white" : "border-line text-ink hover:bg-surface-2")}
                         style={on ? { background: STATUS_COLOR[s.value] } : undefined}
                       >
@@ -110,7 +119,7 @@ export function TravelMapView() {
                     );
                   })}
                 </div>
-              ) : null}
+              {ready && !user && <p className="caption-3 text-subtle">{t("map.loginToSave")}</p>}
               {current && user && (
                 <button onClick={() => setMark.mutate({ slug: district.slug, status: null })} className="self-start caption-2 text-muted underline-offset-4 hover:text-ink hover:underline">
                   {t("map.clear")}

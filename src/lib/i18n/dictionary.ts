@@ -589,6 +589,7 @@ export const dictionary = {
   "map.progress": ["{n} of {total} districts visited", "{total}টি জেলার মধ্যে {n}টি ঘোরা হয়েছে"],
   "map.byDivision": ["By division", "বিভাগ অনুযায়ী"],
   "map.planHere": ["Plan a trip here", "এখানে ট্রিপ প্ল্যান করুন"],
+  "map.loginToSave": ["Log in to save your marks.", "মার্ক সেভ করতে লগইন করুন।"],
   "map.loginTitle": ["Log in to keep your own map", "নিজের ম্যাপ রাখতে লগ ইন করুন"],
   "map.saved": ["{name} marked as {status}", "{name} — {status}"],
   "map.legend": ["Legend", "চিহ্নের অর্থ"],

@@ -6,7 +6,7 @@ import type { Layer, LeafletMouseEvent, PathOptions } from "leaflet";
 import { GeoJSON, MapContainer } from "react-leaflet";
 import { useTheme } from "next-themes";
 
-import { STATUS_COLOR, type DistrictStatus } from "./colors";
+import { SELECTED_COLOR, STATUS_COLOR, type DistrictStatus } from "./colors";
 
 type Props = { slug: string };
 
@@ -22,8 +22,9 @@ export default function DistrictMap({ geo, marks, selected, names, onSelect }: {
     const status = marks[slug];
     const isSelected = slug === selected;
     return {
-      fillColor: status ? STATUS_COLOR[status] : empty,
-      fillOpacity: status ? (isSelected ? 0.95 : 0.78) : isSelected ? 0.9 : 1,
+      // Marked districts and the selected one are filled with solid colour.
+      fillColor: status ? STATUS_COLOR[status] : isSelected ? SELECTED_COLOR : empty,
+      fillOpacity: 1,
       color: isSelected ? (dark ? "#fafaf9" : "#1c1917") : edge,
       weight: isSelected ? 2.5 : 1,
     };
@@ -34,7 +35,7 @@ export default function DistrictMap({ geo, marks, selected, names, onSelect }: {
     layer.bindTooltip(names[slug] ?? slug, { sticky: true, direction: "top", className: "district-tip" });
     layer.on({
       click: () => onSelect(slug),
-      mouseover: (e: LeafletMouseEvent) => e.target.setStyle({ fillOpacity: 0.6 }),
+      mouseover: (e: LeafletMouseEvent) => e.target.setStyle({ fillOpacity: 0.75 }),
       mouseout: (e: LeafletMouseEvent) => e.target.setStyle(style(f)),
     });
   };
