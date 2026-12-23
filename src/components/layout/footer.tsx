@@ -16,6 +16,10 @@ export function Footer() {
           <div>
             <p className="title-4 text-ink">{t("brand.name")}</p>
             <p className="caption-5 text-subtle">{t("footer.made")}</p>
+            <p className="caption-5 text-subtle">
+              {t("footer.photos")}{" "}
+              <a href="https://commons.wikimedia.org" target="_blank" rel="noreferrer" className="underline-offset-2 hover:text-ink hover:underline">Wikimedia Commons</a>
+            </p>
           </div>
         </div>
         <nav className="flex flex-wrap gap-x-6 gap-y-2 caption-1 text-muted" aria-label="Footer">

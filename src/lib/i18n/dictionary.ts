@@ -665,6 +665,7 @@ export const dictionary = {
   "notFound.body": ["The link may be old or mistyped.", "লিংকটি পুরনো বা ভুল হতে পারে।"],
   "notFound.home": ["Go to the home page", "হোম পেজে যান"],
   "footer.made": ["Built for travellers and local businesses of Bangladesh", "বাংলাদেশের ভ্রমণকারী ও স্থানীয় ব্যবসার জন্য তৈরি"],
+  "footer.photos": ["Place and food photos from", "জায়গা ও খাবারের ছবি:"],
   "footer.privacy": ["Privacy", "গোপনীয়তা"],
   "footer.terms": ["Terms", "শর্তাবলী"],
 } as const satisfies Record<string, readonly [string, string]>;
