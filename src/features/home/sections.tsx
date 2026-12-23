@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowLeft, ArrowRight, Bus, CalendarCheck, CookingPot, Leaf, Mountains, Path, PawPrint, Plant, SealCheck, ShieldCheck, Sun, Tree, Waves, Boat, Bank, Island,
+  ArrowLeft, ArrowRight, Bus, CalendarCheck, CookingPot, Leaf, Mountains, Path, PawPrint, Plant, SealCheck, ShieldCheck, Sun, Tree, Waves, Boat, Bank, Island, Star,
 } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import type { TKey } from "@/lib/i18n/dictionary";
-import type { Destination } from "@/lib/types";
+import type { Destination, ForumTopic, Review } from "@/lib/types";
 import type { Localized } from "@/lib/utils";
-import { cn } from "@/lib/utils";
+import { cn, timeAgo } from "@/lib/utils";
 import { Reveal, Skeleton } from "@/components/ui/misc";
 import { Photo } from "@/components/shared/media";
 
@@ -289,3 +289,151 @@ export function WhyUs() {
   );
 }
 
+
+const DHAKA = { lat: 23.8103, lng: 90.4125 };
+const kmFrom = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const r = (x: number) => (x * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+};
+
+/** Places a straight-line distance of 20–260 km from Dhaka: close enough for a two-day trip. */
+export function WeekendGetaways({ items, loading }: { items: Destination[]; loading: boolean }) {
+  const { t, l, num, money } = useI18n();
+  const near = useMemo(
+    () =>
+      items
+        .map((d) => ({ d, km: kmFrom(DHAKA, d) }))
+        .filter((x) => x.km > 20 && x.km < 260)
+        // nearest first, but places with a photo ahead of those without
+        .sort((a, b) => Number(!a.d.coverImage) - Number(!b.d.coverImage) || a.km - b.km)
+        .slice(0, 6)
+        .sort((a, b) => a.km - b.km),
+    [items],
+  );
+  if (!loading && !near.length) return null;
+  return (
+    <section className="container-page flex flex-col gap-8 py-12 lg:py-16" aria-labelledby="weekend-title">
+      <Reveal className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h2 id="weekend-title" className="heading-4 text-ink sm:heading-3">{t("home.weekend")}</h2>
+          <p className="body-3 text-muted">{t("home.weekendSub")}</p>
+        </div>
+        <ViewAll href="/destinations" />
+      </Reveal>
+      {loading ? (
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">{Array.from({ length: 3 }, (_, i) => <Skeleton key={i} className="aspect-[16/10] rounded-2xl" />)}</div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+          {near.map(({ d, km }, i) => (
+            <Reveal key={d.id} delay={Math.min(i * 0.05, 0.3)} className="h-full">
+              <Link href={`/destinations/${d.slug}`} className="card lift group flex h-full flex-col overflow-hidden">
+                <div className="relative overflow-hidden">
+                  <Photo src={d.coverImage} alt={l(d.name)} rounded="rounded-none" className="aspect-[16/10] w-full transition-transform duration-700 ease-out-soft group-hover:scale-105" />
+                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 caption-2 text-white backdrop-blur">
+                    <Bus className="size-3.5" weight="bold" /> {t("home.kmFromDhaka", { km: num(Math.round(km / 10) * 10) })}
+                  </span>
+                </div>
+                <div className="flex flex-1 items-end justify-between gap-3 p-5">
+                  <div className="flex flex-col gap-1">
+                    <span className="title-2 text-ink">{l(d.name)}</span>
+                    {d.district && <span className="caption-2 text-muted">{l(d.district.name)}</span>}
+                  </div>
+                  {d.avgBudgetPerDay > 0 && (
+                    <span className="flex flex-col items-end">
+                      <span className="caption-3 text-subtle">{t("home.twoDays")}</span>
+                      <span className="title-3 text-place">{money(d.avgBudgetPerDay * 2)}</span>
+                    </span>
+                  )}
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Latest 4–5★ reviews written by travellers. Hidden until there are some. */
+export function TravellerReviews({ reviews, places }: { reviews: Review[]; places: Destination[] }) {
+  const { t, l, locale } = useI18n();
+  const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
+  const good = reviews.filter((r) => r.rating >= 4 && r.comment.trim().length >= 20).slice(0, 3);
+  if (!good.length) return null;
+  return (
+    <section className="container-page flex flex-col gap-8 py-12 lg:py-16" aria-labelledby="reviews-title">
+      <Reveal><h2 id="reviews-title" className="heading-4 text-ink sm:heading-3">{t("home.reviews")}</h2></Reveal>
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+        {good.map((r, i) => {
+          const place = r.targetType === "DESTINATION" ? byId.get(r.targetId) : undefined;
+          return (
+            <Reveal key={r.id} delay={Math.min(i * 0.06, 0.3)} className="h-full">
+              <figure className="card flex h-full flex-col gap-4 p-6">
+                <div className="flex gap-0.5 text-warning" aria-label={t("home.stars", { n: r.rating })}>
+                  {Array.from({ length: 5 }, (_, k) => <Star key={k} className="size-4.5" weight={k < r.rating ? "fill" : "regular"} />)}
+                </div>
+                <blockquote className="line-clamp-5 body-3 text-ink">“{r.comment}”</blockquote>
+                <figcaption className="mt-auto flex items-center gap-3 border-t border-line pt-4">
+                  <span aria-hidden className="inline-flex size-10 items-center justify-center rounded-full bg-place/12 title-4 text-place">{r.user.name.charAt(0).toUpperCase()}</span>
+                  <span className="flex flex-col">
+                    <span className="button-sm text-ink">{r.user.name}</span>
+                    <span className="caption-2 text-muted">{place ? l(place.name) : t(`status.${r.targetType}` as TKey)} · {timeAgo(r.createdAt, locale)}</span>
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/** Newest travel stories shared in the forum. */
+export function TravelStories({ stories, loading }: { stories: ForumTopic[]; loading: boolean }) {
+  const { t, l, locale } = useI18n();
+  if (!loading && !stories.length) return null;
+  const [first, ...rest] = stories;
+  return (
+    <section className="container-page flex flex-col gap-8 py-12 lg:py-16" aria-labelledby="stories-title">
+      <Reveal className="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="stories-title" className="heading-4 text-ink sm:heading-3">{t("home.stories")}</h2>
+        <ViewAll href="/forum?tab=STORY" />
+      </Reveal>
+      {loading || !first ? (
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2"><Skeleton className="aspect-[16/10] rounded-2xl" /><Skeleton className="aspect-[16/10] rounded-2xl" /></div>
+      ) : (
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
+          <Reveal className="h-full">
+            <Link href={`/forum/${first.id}`} className="group relative flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-2xl shadow-card">
+              <Photo src={first.destination?.coverImage ?? undefined} alt={first.destination ? l(first.destination.name) : first.title} rounded="rounded-none" className="absolute inset-0 size-full transition-transform duration-700 ease-out-soft group-hover:scale-105" />
+              <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+              <div className="relative flex flex-col gap-2 p-6 text-white">
+                {first.destination && <span className="caption-2 text-white/80">{l(first.destination.name)}</span>}
+                <span className="heading-5">{first.title}</span>
+                <span className="line-clamp-2 body-4 text-white/85">{first.body}</span>
+                <span className="caption-2 text-white/70">{first.user.name} · {timeAgo(first.createdAt, locale)}</span>
+              </div>
+            </Link>
+          </Reveal>
+          <div className="flex flex-col gap-4 sm:gap-6">
+            {rest.map((s, i) => (
+              <Reveal key={s.id} delay={0.06 * (i + 1)} className="h-full">
+                <Link href={`/forum/${s.id}`} className="card lift group grid h-full grid-cols-[8rem_minmax(0,1fr)] overflow-hidden sm:grid-cols-[11rem_minmax(0,1fr)]">
+                  <Photo src={s.destination?.coverImage ?? undefined} alt={s.destination ? l(s.destination.name) : s.title} rounded="rounded-none" className="size-full min-h-40 transition-transform duration-700 ease-out-soft group-hover:scale-105" />
+                  <div className="flex flex-col gap-1.5 p-5">
+                    {s.destination && <span className="caption-2 text-place">{l(s.destination.name)}</span>}
+                    <span className="line-clamp-2 title-3 text-ink">{s.title}</span>
+                    <span className="line-clamp-2 body-4 text-muted">{s.body}</span>
+                    <span className="mt-auto caption-2 text-subtle">{s.user.name} · {timeAgo(s.createdAt, locale)}</span>
+                  </div>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

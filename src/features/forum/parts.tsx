@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarBlank, ChatCircleText, PushPin, UsersThree } from "@phosphor-icons/react";
+import { BookOpenText, CalendarBlank, ChatCircleText, PushPin, UsersThree } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import type { ForumKind, ForumTopic, Person } from "@/lib/types";
 import { cn, formatDate } from "@/lib/utils";
@@ -21,11 +21,17 @@ export function Avatar({ person, size = "md" }: { person: Pick<Person, "name"> &
   );
 }
 
+export const KIND_STYLE: Record<ForumKind, { icon: typeof UsersThree; tone: string; ring: string }> = {
+  QUESTION: { icon: ChatCircleText, tone: "bg-plan/12 text-plan", ring: "border-plan bg-plan/8" },
+  TRIP: { icon: UsersThree, tone: "bg-place/12 text-place", ring: "border-place bg-place/8" },
+  STORY: { icon: BookOpenText, tone: "bg-food/12 text-food", ring: "border-food bg-food/8" },
+};
+
 export function KindBadge({ kind }: { kind: ForumKind }) {
   const { t } = useI18n();
-  const Icon = kind === "TRIP" ? UsersThree : ChatCircleText;
+  const { icon: Icon, tone } = KIND_STYLE[kind];
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 caption-3", kind === "TRIP" ? "bg-place/12 text-place" : "bg-plan/12 text-plan")}>
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 caption-3", tone)}>
       <Icon className="size-3.5" weight="bold" />
       {t(`forum.kind.${kind}`)}
     </span>

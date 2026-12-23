@@ -79,7 +79,7 @@ export type PaymentGateway = "BKASH" | "SSLCOMMERZ" | "DEMO";
 export interface Payment { id: string; purpose: PaymentPurpose; refId: string; amount: number; provider: string; method: string; txnId: string; gatewayTxnId: string | null; failureReason: string | null; status: PaymentStatus; paidAt: string | null; createdAt: string }
 export interface AppNotification { id: string; type: string; title: Localized; body: Localized; href: string | null; readAt: string | null; createdAt: string }
 
-export type ForumKind = "QUESTION" | "TRIP";
+export type ForumKind = "QUESTION" | "TRIP" | "STORY";
 export type ForumStatus = "OPEN" | "CLOSED" | "HIDDEN";
 export interface Person { id: string; name: string; avatarUrl: string | null }
 export interface ForumReply { id: string; topicId: string; userId: string; body: string; createdAt: string; user: Person }

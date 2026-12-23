@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ChatCircleText, UsersThree } from "@phosphor-icons/react";
 import { api, ApiError } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { ForumKind, ForumTopic } from "@/lib/types";
@@ -13,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Select, Textarea } from "@/components/ui/field";
 import { useDestinations } from "../queries";
+import { KIND_STYLE } from "./parts";
 
 export function AskDialog({ open, onClose, kind: initialKind }: { open: boolean; onClose: () => void; kind: ForumKind }) {
   const { t, l } = useI18n();
@@ -47,16 +47,14 @@ export function AskDialog({ open, onClose, kind: initialKind }: { open: boolean;
     },
   });
 
-  const kinds: { value: ForumKind; label: string; icon: typeof UsersThree }[] = [
-    { value: "QUESTION", label: t("forum.ask"), icon: ChatCircleText },
-    { value: "TRIP", label: t("forum.newTrip"), icon: UsersThree },
-  ];
+  const labels: Record<ForumKind, string> = { QUESTION: t("forum.ask"), TRIP: t("forum.newTrip"), STORY: t("forum.share") };
+  const kinds = (["QUESTION", "TRIP", "STORY"] as const).map((value) => ({ value, label: labels[value], ...KIND_STYLE[value] }));
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title={trip ? t("forum.newTrip") : t("forum.ask")}
+      title={labels[kind]}
       closeLabel={t("common.cancel")}
       size="lg"
       footer={
@@ -67,8 +65,8 @@ export function AskDialog({ open, onClose, kind: initialKind }: { open: boolean;
       }
     >
       <div className="flex flex-col gap-5">
-        <div role="radiogroup" aria-label={t("forum.f.kind")} className="grid grid-cols-2 gap-3">
-          {kinds.map(({ value, label, icon: Icon }) => (
+        <div role="radiogroup" aria-label={t("forum.f.kind")} className="grid gap-3 sm:grid-cols-3">
+          {kinds.map(({ value, label, icon: Icon, tone, ring }) => (
             <button
               key={value}
               role="radio"
@@ -76,10 +74,10 @@ export function AskDialog({ open, onClose, kind: initialKind }: { open: boolean;
               onClick={() => setKind(value)}
               className={cn(
                 "flex items-center gap-3 rounded-2xl border p-4 text-left transition-colors duration-300",
-                kind === value ? (value === "TRIP" ? "border-place bg-place/8" : "border-plan bg-plan/8") : "border-line hover:bg-surface-2",
+                kind === value ? ring : "border-line hover:bg-surface-2",
               )}
             >
-              <span className={cn("inline-flex size-10 items-center justify-center rounded-xl", value === "TRIP" ? "bg-place/12 text-place" : "bg-plan/12 text-plan")}>
+              <span className={cn("inline-flex size-10 shrink-0 items-center justify-center rounded-xl", tone)}>
                 <Icon className="size-5" weight="duotone" />
               </span>
               <span className="button-md text-ink">{label}</span>
@@ -87,8 +85,8 @@ export function AskDialog({ open, onClose, kind: initialKind }: { open: boolean;
           ))}
         </div>
 
-        <Input label={t("forum.f.title")} value={form.title} onChange={set("title")} error={errors.title} placeholder={trip ? t("forum.f.titleTrip") : t("forum.f.titleQuestion")} maxLength={140} />
-        <Textarea label={t("forum.f.body")} value={form.body} onChange={set("body")} error={errors.body} rows={4} maxLength={5000} />
+        <Input label={t("forum.f.title")} value={form.title} onChange={set("title")} error={errors.title} placeholder={t(trip ? "forum.f.titleTrip" : kind === "STORY" ? "forum.f.titleStory" : "forum.f.titleQuestion")} maxLength={140} />
+        <Textarea label={t("forum.f.body")} value={form.body} onChange={set("body")} error={errors.body} rows={kind === "STORY" ? 8 : 4} maxLength={5000} />
         <Select
           label={t("forum.f.place")}
           value={form.destinationId}

@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { ArrowRight, Bed, Bus, BowlFood, CookingPot, GlobeHemisphereEast, MapTrifold, Path, Sparkle, Storefront } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
+import type { ForumTopic, Review } from "@/lib/types";
 import type { TKey } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal, SectionHeader, tones, type Tone } from "@/components/ui/misc";
 import { CardGridSkeleton, DishCard, HotelCard } from "@/components/shared/cards";
-import { useDestinations, useHotels, useTodayDishes } from "../queries";
+import { useDestinations, useHotels, useList, useTodayDishes } from "../queries";
 import { Hero } from "./hero";
 import { Tagline } from "./tagline";
-import { DestinationsByDivision, TrendingDestinations, TravelInfo, TripsByInterest, WhyUs } from "./sections";
+import { DestinationsByDivision, TrendingDestinations, TravelInfo, TravellerReviews, TravelStories, TripsByInterest, WeekendGetaways, WhyUs } from "./sections";
 
 const categories: { href: string; key: string; icon: typeof Bus; tone: Tone }[] = [
   { href: "/bus", key: "bus", icon: Bus, tone: "bus" },
@@ -32,6 +33,8 @@ export function HomeView() {
   const trending = [...all].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || (b._count?.attractions ?? 0) - (a._count?.attractions ?? 0)).slice(0, 10);
   const hotels = useHotels({ sortBy: "value", limit: 3 });
   const dishes = useTodayDishes({ limit: 3 });
+  const stories = useList<ForumTopic>("forum", "/forum-topics", { kind: "STORY", sortBy: "createdAt", sortOrder: "desc", limit: 3 });
+  const reviews = useList<Review>("reviews-home", "/reviews", { status: "VISIBLE", sortBy: "createdAt", sortOrder: "desc", limit: 20 });
 
   return (
     <>
@@ -68,6 +71,7 @@ export function HomeView() {
       </section>
 
       <TripsByInterest items={all} loading={destinations.isLoading} />
+      <WeekendGetaways items={all} loading={destinations.isLoading} />
 
       {/* Best value hotels */}
       <section className="container-page flex flex-col gap-8 py-12 lg:py-16">
@@ -107,6 +111,8 @@ export function HomeView() {
         </section>
       )}
 
+      <TravelStories stories={stories.data?.data ?? []} loading={stories.isLoading} />
+      <TravellerReviews reviews={reviews.data?.data ?? []} places={all} />
       <TravelInfo />
       <WhyUs />
 

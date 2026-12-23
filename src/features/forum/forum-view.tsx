@@ -4,7 +4,7 @@ import { useDeferredValue, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ChatCircleText, ChatsCircle, MagnifyingGlass, UsersThree } from "@phosphor-icons/react";
+import { BookOpenText, ChatCircleText, ChatsCircle, MagnifyingGlass, UsersThree } from "@phosphor-icons/react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -18,13 +18,13 @@ import { useDestinations, useList } from "../queries";
 import { AskDialog } from "./ask-dialog";
 import { Avatar, KindBadge, PinnedMark, SpotsLeft, TripDates } from "./parts";
 
-type Tab = "all" | ForumKind | "mine";
+export type Tab = "all" | ForumKind | "mine";
 
-export function ForumView() {
+export function ForumView({ initialTab = "all" }: { initialTab?: Tab }) {
   const { t, l, num } = useI18n();
   const { user } = useAuth();
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>("all");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [search, setSearch] = useState("");
   const [destinationId, setDestinationId] = useState("");
   const [page, setPage] = useState(1);
@@ -37,7 +37,7 @@ export function ForumView() {
     limit: 15,
     searchTerm: term || undefined,
     destinationId: destinationId || undefined,
-    kind: tab === "TRIP" || tab === "QUESTION" ? tab : undefined,
+    kind: tab !== "all" && tab !== "mine" ? tab : undefined,
     joined: tab === "mine" ? "true" : undefined,
   });
   const upcoming = useList<ForumTopic>("forum-upcoming", "/forum-topics", { upcoming: "true", status: "OPEN", sortBy: "startDate", sortOrder: "asc", limit: 3 });
@@ -69,6 +69,7 @@ export function ForumView() {
             { value: "all", label: t("forum.tab.all") },
             { value: "TRIP", label: t("forum.tab.trips"), icon: <UsersThree className="size-4" weight="bold" /> },
             { value: "QUESTION", label: t("forum.tab.questions"), icon: <ChatCircleText className="size-4" weight="bold" /> },
+            { value: "STORY", label: t("forum.tab.stories"), icon: <BookOpenText className="size-4" weight="bold" /> },
             ...(user ? [{ value: "mine" as const, label: t("forum.tab.mine") }] : []),
           ]}
         />
