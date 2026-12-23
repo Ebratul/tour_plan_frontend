@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeft, ArrowRight, Bus, CalendarCheck, CookingPot, Leaf, Mountains, Path, PawPrint, Plant, SealCheck, ShieldCheck, Sun, Tree, Waves, Boat, Bank, Island, Star,
@@ -40,10 +40,50 @@ function Arrows({ onPrev, onNext }: { onPrev: () => void; onNext: () => void }) 
 
 /* ------------------------------------------------------------ Trending carousel */
 
+/** Pixels per second the trending row drifts right-to-left. */
+const DRIFT_SPEED = 40;
+
 export function TrendingDestinations({ items, loading }: { items: Destination[]; loading: boolean }) {
   const { t, l, num } = useI18n();
   const row = useRef<HTMLDivElement>(null);
-  const scroll = (dir: 1 | -1) => row.current?.scrollBy({ left: dir * row.current.clientWidth * 0.8, behavior: "smooth" });
+  const paused = useRef(false);
+  const holdUntil = useRef(0);
+  // Items are rendered twice so the drift can loop without a visible jump.
+  const loop = items.length > 2 ? [...items, ...items] : items;
+
+  useEffect(() => {
+    const el = row.current;
+    if (!el || items.length <= 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let pos = el.scrollLeft;
+    let last = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 64) / 1000;
+      last = now;
+      const half = el.scrollWidth / 2;
+      if (paused.current || now < holdUntil.current) {
+        pos = el.scrollLeft;
+      } else {
+        pos += DRIFT_SPEED * dt;
+        if (pos >= half) pos -= half;
+        el.scrollLeft = pos;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [items.length]);
+
+  const scroll = (dir: 1 | -1) => {
+    const el = row.current;
+    if (!el) return;
+    holdUntil.current = performance.now() + 2500;
+    const half = el.scrollWidth / 2;
+    if (dir === -1 && el.scrollLeft < el.clientWidth) el.scrollLeft += half;
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
+  const pause = () => { paused.current = true; };
+  const resume = () => { paused.current = false; };
 
   return (
     <section className="flex flex-col gap-8 py-12 lg:py-16" aria-labelledby="trend-title">
@@ -53,22 +93,34 @@ export function TrendingDestinations({ items, loading }: { items: Destination[];
           <ViewAll href="/destinations" />
         </div>
       </Reveal>
-      <div ref={row} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[max(1rem,calc((100vw_-_80rem)/2_+_2rem))] scroll-px-[max(1rem,calc((100vw_-_80rem)/2_+_2rem))] pb-2 sm:gap-6">
+      <div
+        ref={row}
+        onMouseEnter={pause}
+        onMouseLeave={resume}
+        onTouchStart={pause}
+        onTouchEnd={() => { holdUntil.current = performance.now() + 2500; resume(); }}
+        onFocusCapture={pause}
+        onBlurCapture={resume}
+        className="no-scrollbar flex gap-4 overflow-x-auto px-[max(1rem,calc((100vw_-_80rem)/2_+_2rem))] pt-2 pb-8 sm:gap-6 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+      >
         {loading
           ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="aspect-[3/4] w-60 shrink-0 rounded-2xl" />)
-          : items.map((d, i) => (
-              <motion.div key={d.id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.6, delay: Math.min(i * 0.05, 0.3), ease }} className="w-60 shrink-0 snap-start sm:w-64">
-                <Link href={`/destinations/${d.slug}`} className="group flex flex-col gap-4">
-                  <div className="overflow-hidden rounded-2xl shadow-card">
-                    <Photo src={d.coverImage} alt={l(d.name)} className="aspect-[3/4] w-full transition-transform duration-700 ease-out-soft group-hover:scale-105" />
-                  </div>
-                  <div className="flex flex-col gap-0.5 px-1">
-                    <span className="caption-2 text-muted">{t("home.placesToSee", { n: num(d._count?.attractions ?? 0) })}</span>
-                    <span className="title-2 text-ink transition-colors duration-300 group-hover:text-food">{l(d.name)}</span>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
+          : loop.map((d, i) => {
+              const clone = i >= items.length && loop.length > items.length;
+              return (
+                <motion.div key={`${d.id}-${clone ? "b" : "a"}`} aria-hidden={clone || undefined} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.6, delay: Math.min((i % items.length) * 0.05, 0.3), ease }} className="w-60 shrink-0 sm:w-64">
+                  <Link href={`/destinations/${d.slug}`} tabIndex={clone ? -1 : undefined} className="group flex flex-col gap-4">
+                    <div className="overflow-hidden rounded-2xl shadow-[0_8px_24px_rgb(0_0_0/0.18),0_2px_6px_rgb(0_0_0/0.10)] transition-[box-shadow,transform] duration-500 ease-out-soft group-hover:-translate-y-1.5 group-hover:shadow-[0_20px_40px_rgb(0_0_0/0.28),0_4px_10px_rgb(0_0_0/0.12)]">
+                      <Photo src={d.coverImage} alt={clone ? "" : l(d.name)} className="aspect-[3/4] w-full transition-transform duration-700 ease-out-soft group-hover:scale-105" />
+                    </div>
+                    <div className="flex flex-col gap-0.5 px-1">
+                      <span className="caption-2 text-muted">{t("home.placesToSee", { n: num(d._count?.attractions ?? 0) })}</span>
+                      <span className="title-2 text-ink transition-colors duration-300 group-hover:text-food">{l(d.name)}</span>
+                    </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
       </div>
       <Arrows onPrev={() => scroll(-1)} onNext={() => scroll(1)} />
     </section>

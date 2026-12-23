@@ -93,7 +93,7 @@ function PlanResults({ query }: { query: PlanQuery }) {
       <div className="flex min-w-0 flex-col gap-10">
         <Section title={t("plan.goBus")} icon={<Bus className="size-6" weight="duotone" />} tone="text-bus">
           {s.outbound.length ? (
-            <div role="radiogroup" aria-label={t("plan.goBus")} className="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
+            <div role="radiogroup" aria-label={t("plan.goBus")} className="grid gap-4 sm:gap-6 md:grid-cols-2">
               {s.outbound.map((o) => (
                 <BusOptionCard key={o.tripId} o={o} travellers={s.travellers} selected={sel.outboundTripId === o.tripId} onSelect={() => setPick({ ...pick, outboundTripId: o.tripId })} />
               ))}
@@ -105,7 +105,7 @@ function PlanResults({ query }: { query: PlanQuery }) {
 
         <Section title={t("plan.stay")} icon={<Bed className="size-6" weight="duotone" />} tone="text-stay">
           {s.hotels.length ? (
-            <div role="radiogroup" aria-label={t("plan.stay")} className="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
+            <div role="radiogroup" aria-label={t("plan.stay")} className="grid gap-4 sm:gap-6 md:grid-cols-2">
               {s.hotels.map((h, i) => (
                 <HotelOptionCard key={h.roomId} h={h} nights={s.nights} best={i === firstInBudget} selected={sel.roomId === h.roomId} onSelect={() => setPick({ ...pick, roomId: h.roomId })} />
               ))}
@@ -117,7 +117,7 @@ function PlanResults({ query }: { query: PlanQuery }) {
 
         <Section title={t("plan.backBus")} icon={<Bus className="size-6 -scale-x-100" weight="duotone" />} tone="text-bus">
           {s.inbound.length ? (
-            <div role="radiogroup" aria-label={t("plan.backBus")} className="grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4">
+            <div role="radiogroup" aria-label={t("plan.backBus")} className="grid gap-4 sm:gap-6 md:grid-cols-2">
               {s.inbound.map((o) => (
                 <BusOptionCard key={o.tripId} o={o} travellers={s.travellers} selected={sel.returnTripId === o.tripId} onSelect={() => setPick({ ...pick, returnTripId: o.tripId })} />
               ))}

@@ -21,12 +21,12 @@ function OptionShell({ selected, onSelect, tone, label, children }: { selected: 
       onClick={onSelect}
       disabled={!onSelect}
       className={cn(
-        "card relative flex h-full w-full flex-col gap-3 p-4 text-left transition-[box-shadow,transform] duration-300 ease-out-soft enabled:hover:-translate-y-0.5 enabled:hover:shadow-lift",
+        "card relative flex h-full w-full flex-col gap-4 p-5 sm:p-6 text-left transition-[box-shadow,transform] duration-300 ease-out-soft enabled:hover:-translate-y-0.5 enabled:hover:shadow-lift",
         selected && `ring-2 ${ring}`,
       )}
     >
       {children}
-      {selected && <CheckCircle className={cn("absolute top-3 right-3 size-5", tone === "bus" ? "text-bus" : "text-stay")} weight="fill" />}
+      {selected && <CheckCircle className={cn("absolute top-4 right-4 size-6", tone === "bus" ? "text-bus" : "text-stay")} weight="fill" />}
     </button>
   );
 }
@@ -35,9 +35,9 @@ export function BusOptionCard({ o, selected, onSelect, travellers }: { o: BusOpt
   const { t, money, date, time } = useI18n();
   return (
     <OptionShell selected={selected} onSelect={onSelect} tone="bus" label={`${o.operator} ${time(o.departureAt)}`}>
-      <div className="flex items-center gap-2 pr-6">
-        <span className={cn("inline-flex size-9 items-center justify-center rounded-xl", tones.bus)}>
-          <Bus className="size-5" weight="duotone" />
+      <div className="flex items-center gap-3 pr-8">
+        <span className={cn("inline-flex size-11 items-center justify-center rounded-xl", tones.bus)}>
+          <Bus className="size-6" weight="duotone" />
         </span>
         <span className="min-w-0">
           <span className="block truncate title-3 text-ink">{o.operator}</span>
@@ -46,8 +46,8 @@ export function BusOptionCard({ o, selected, onSelect, travellers }: { o: BusOpt
       </div>
       <div className="flex items-baseline gap-2">
         <span className="title-1 text-ink">{time(o.departureAt)}</span>
-        <ArrowRight className="size-3.5 text-subtle" />
-        <span className="title-3 text-muted">{time(o.arrivalAt)}</span>
+        <ArrowRight className="size-4 text-subtle" />
+        <span className="title-2 text-muted">{time(o.arrivalAt)}</span>
       </div>
       <p className="caption-5 text-subtle">{date(o.departureAt, { weekday: "short", day: "numeric", month: "short" })} · {o.boardingPoint}</p>
       <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-3">
