@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTheme } from "next-themes";
 import {
-  ChatsCircle,
+  ChatsCircle, Ruler,
   ArrowRight, Bed, BowlFood, Bus, Compass, GlobeHemisphereEast, List, MapTrifold, Moon, Path, ShieldCheck, SignIn, SignOut, SquaresFour, Storefront, Sun, Ticket, Translate, X,
 } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
@@ -24,6 +24,7 @@ const links: { href: string; key: TKey; icon: typeof Bus; tone: string }[] = [
   { href: "/food", key: "nav.food", icon: BowlFood, tone: "bg-food/12 text-food" },
   { href: "/shops", key: "nav.shops", icon: Storefront, tone: "bg-shop/15 text-shop" },
   { href: "/forum", key: "nav.forum", icon: ChatsCircle, tone: "bg-brand-soft text-brand-strong" },
+  { href: "/distance", key: "nav.distance", icon: Ruler, tone: "bg-plan/12 text-plan" },
 ];
 
 /** Personal pages, shown in the sidebar once logged in. */
