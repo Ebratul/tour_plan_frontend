@@ -2,27 +2,29 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bus, Bed, BowlFood, MapTrifold, Storefront, Ticket, SquaresFour, ShieldCheck, SignOut, Compass, Path, GlobeHemisphereEast } from "@phosphor-icons/react";
+import { useTheme } from "next-themes";
+import {
+  ArrowRight, Bed, BowlFood, Bus, Compass, GlobeHemisphereEast, List, MapTrifold, Moon, Path, ShieldCheck, SignIn, SignOut, SquaresFour, Storefront, Sun, Ticket, Translate, X,
+} from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/auth";
 import type { TKey } from "@/lib/i18n/dictionary";
 import { cn } from "@/lib/utils";
-import { ButtonLink } from "../ui/button";
-import { LanguageToggle, ThemeToggle } from "./toggles";
+import { LanguageToggle } from "./toggles";
 import { NotificationBell } from "./notification-bell";
 
-const links: { href: string; key: TKey; icon: typeof Bus; color: string }[] = [
-  { href: "/plan", key: "nav.plan", icon: Path, color: "text-plan" },
-  { href: "/destinations", key: "nav.destinations", icon: MapTrifold, color: "text-place" },
-  { href: "/bus", key: "nav.bus", icon: Bus, color: "text-bus" },
-  { href: "/hotels", key: "nav.hotels", icon: Bed, color: "text-stay" },
-  { href: "/food", key: "nav.food", icon: BowlFood, color: "text-food" },
-  { href: "/shops", key: "nav.shops", icon: Storefront, color: "text-shop" },
+const links: { href: string; key: TKey; icon: typeof Bus; tone: string }[] = [
+  { href: "/plan", key: "nav.plan", icon: Path, tone: "bg-plan/12 text-plan" },
+  { href: "/destinations", key: "nav.destinations", icon: MapTrifold, tone: "bg-place/12 text-place" },
+  { href: "/bus", key: "nav.bus", icon: Bus, tone: "bg-bus/12 text-bus" },
+  { href: "/hotels", key: "nav.hotels", icon: Bed, tone: "bg-stay/12 text-stay" },
+  { href: "/food", key: "nav.food", icon: BowlFood, tone: "bg-food/12 text-food" },
+  { href: "/shops", key: "nav.shops", icon: Storefront, tone: "bg-shop/15 text-shop" },
 ];
 
-/** Personal pages, shown in the account menu and the mobile menu. */
+/** Personal pages, shown in the sidebar once logged in. */
 const personal: { href: string; key: TKey; icon: typeof Bus }[] = [
   { href: "/trips", key: "nav.plans", icon: Path },
   { href: "/account", key: "nav.bookings", icon: Ticket },
@@ -31,69 +33,168 @@ const personal: { href: string; key: TKey; icon: typeof Bus }[] = [
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-function MenuIcon({ open }: { open: boolean }) {
+/** Floating glass pill. Over the home photo it is dark glass with white text; elsewhere it follows the theme. */
+const pill = (overPhoto: boolean) =>
+  cn(
+    "flex items-center rounded-full shadow-[0_8px_32px_rgb(0_0_0/0.12)] ring-1 backdrop-blur-xl transition-colors duration-500",
+    overPhoto ? "bg-black/25 text-white ring-white/20" : "bg-surface/80 text-ink ring-line",
+  );
+
+function ThemeRow() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useI18n();
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const dark = mounted && resolvedTheme === "dark";
   return (
-    <span className="relative block h-3.5 w-5" aria-hidden>
-      <span className={cn("absolute left-0 h-0.5 w-5 rounded bg-current transition-transform duration-500 ease-out-soft", open ? "top-1.5 rotate-45" : "top-0")} />
-      <span className={cn("absolute left-0 top-1.5 h-0.5 w-5 rounded bg-current transition-opacity duration-300", open ? "opacity-0" : "opacity-100")} />
-      <span className={cn("absolute left-0 h-0.5 w-5 rounded bg-current transition-transform duration-500 ease-out-soft", open ? "top-1.5 -rotate-45" : "top-3")} />
-    </span>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors duration-300 hover:bg-surface-2"
+    >
+      <span className="inline-flex size-9 items-center justify-center rounded-xl bg-surface-2 text-ink">{dark ? <Moon className="size-4.5" weight="duotone" /> : <Sun className="size-4.5" weight="duotone" />}</span>
+      <span className="flex-1 title-4 text-ink">{t("nav.darkMode")}</span>
+      <span className={cn("relative h-6 w-11 rounded-full transition-colors duration-300", dark ? "bg-brand" : "bg-line")}>
+        <span className={cn("absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform duration-300 ease-out-soft", dark ? "translate-x-5.5" : "translate-x-0.5")} />
+      </span>
+    </button>
   );
 }
 
-function AccountMenu() {
-  const { user, logout } = useAuth();
+function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t } = useI18n();
+  const { user, ready, logout } = useAuth();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
   useEffect(() => {
-    const close = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
-  if (!user) return null;
-  const isVendor = !["TOURIST", "ADMIN"].includes(user.role);
-  const items = [
-    ...personal.map((p) => ({ href: p.href, label: t(p.key), icon: p.icon })),
-    ...(isVendor ? [{ href: "/dashboard", label: t("nav.dashboard"), icon: SquaresFour }] : []),
-    ...(user.role === "ADMIN" ? [{ href: "/admin", label: t("nav.admin"), icon: ShieldCheck }] : []),
-  ];
+    if (!open) return;
+    document.body.style.overflow = "hidden";
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open, onClose]);
+
+  const isVendor = !!user && !["TOURIST", "ADMIN"].includes(user.role);
+  const mine = user
+    ? [
+        ...personal.map((p) => ({ href: p.href, label: t(p.key), icon: p.icon })),
+        ...(isVendor ? [{ href: "/dashboard", label: t("nav.dashboard"), icon: SquaresFour }] : []),
+        ...(user.role === "ADMIN" ? [{ href: "/admin", label: t("nav.admin"), icon: ShieldCheck }] : []),
+      ]
+    : [];
+
   return (
-    <div className="relative" ref={ref}>
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="flex items-center gap-2 rounded-xl py-1 pr-2 pl-1 transition-colors duration-300 hover:bg-surface-2">
-        <span className="inline-flex size-8 items-center justify-center rounded-lg bg-brand-soft text-brand-strong caption-3">{user.name.slice(0, 1).toUpperCase()}</span>
-        <span className="hidden max-w-28 truncate title-4 text-ink xl:block">{user.name.split(" ")[0]}</span>
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div role="menu" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} transition={{ duration: 0.3, ease }} className="absolute right-0 mt-2 w-60 rounded-2xl border border-line bg-surface p-2 shadow-lift">
-            <div className="px-3 py-2">
-              <p className="title-4 text-ink truncate">{user.name}</p>
-              <p className="caption-5 text-subtle truncate">{t(`role.${user.role}` as TKey)}</p>
-            </div>
-            {items.map((it) => (
-              <Link key={it.href} href={it.href} role="menuitem" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-xl px-3 py-2 body-5 text-ink hover:bg-surface-2">
-                <it.icon className="size-4.5 text-muted" />
-                {it.label}
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div key="shade" className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} aria-hidden />
+          <motion.aside
+            key="panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("nav.menu")}
+            initial={{ x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ duration: 0.5, ease }}
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col bg-surface shadow-[-24px_0_64px_rgb(0_0_0/0.25)] sm:inset-y-3 sm:right-3 sm:rounded-3xl sm:ring-1 sm:ring-line"
+          >
+            <div className="flex items-center justify-between px-5 pt-5 pb-3">
+              <Link href="/" onClick={onClose} className="flex items-center gap-2.5" aria-label={t("brand.name")}>
+                <span className="inline-flex size-9 items-center justify-center rounded-xl bg-brand text-white"><Compass className="size-5" weight="bold" /></span>
+                <span className="title-2 text-ink">{t("brand.name")}</span>
               </Link>
-            ))}
-            <button
-              role="menuitem"
-              onClick={async () => {
-                setOpen(false);
-                await logout();
-                router.push("/");
-              }}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 body-5 text-danger hover:bg-danger/10"
-            >
-              <SignOut className="size-4.5" />
-              {t("nav.logout")}
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+              <button ref={closeBtn} type="button" onClick={onClose} aria-label={t("common.close")} title={t("common.close")} className="inline-flex size-11 items-center justify-center rounded-full text-ink transition-colors duration-300 hover:bg-surface-2">
+                <X className="size-5" weight="bold" />
+              </button>
+            </div>
+
+            <nav aria-label="Main" className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 pb-4">
+              <ul className="flex flex-col gap-0.5">
+                {links.map((l, i) => (
+                  <motion.li key={l.href} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.08 + i * 0.04, duration: 0.45, ease }}>
+                    <Link
+                      href={l.href}
+                      onClick={onClose}
+                      aria-current={active(l.href) ? "page" : undefined}
+                      className={cn("group flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-300", active(l.href) ? "bg-surface-2" : "hover:bg-surface-2")}
+                    >
+                      <span className={cn("inline-flex size-10 items-center justify-center rounded-xl", l.tone)}>
+                        <l.icon className="size-5" weight={active(l.href) ? "fill" : "duotone"} />
+                      </span>
+                      <span className="flex-1 title-3 text-ink">{t(l.key)}</span>
+                      <ArrowRight className="size-4 text-subtle opacity-0 transition-all duration-300 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    </Link>
+                  </motion.li>
+                ))}
+              </ul>
+
+              {mine.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <p className="px-3 caption-4 text-subtle uppercase">{t("nav.you")}</p>
+                  <ul className="flex flex-col gap-0.5">
+                    {mine.map((m) => (
+                      <li key={m.href}>
+                        <Link href={m.href} onClick={onClose} aria-current={active(m.href) ? "page" : undefined} className={cn("flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors duration-300", active(m.href) ? "bg-surface-2" : "hover:bg-surface-2")}>
+                          <span className="inline-flex size-9 items-center justify-center rounded-xl bg-surface-2 text-muted"><m.icon className="size-4.5" weight="duotone" /></span>
+                          <span className="title-4 text-ink">{m.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="flex flex-col gap-1">
+                <p className="px-3 caption-4 text-subtle uppercase">{t("nav.preferences")}</p>
+                <div className="flex items-center gap-3 rounded-2xl px-3 py-2.5">
+                  <span className="inline-flex size-9 items-center justify-center rounded-xl bg-surface-2 text-ink"><Translate className="size-4.5" weight="duotone" /></span>
+                  <span className="flex-1 title-4 text-ink">{t("nav.language")}</span>
+                  <LanguageToggle />
+                </div>
+                <ThemeRow />
+              </div>
+            </nav>
+
+            <div className="border-t border-line p-4">
+              {user ? (
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex size-10 items-center justify-center rounded-full bg-brand-soft text-brand-strong title-4">{user.name.slice(0, 1).toUpperCase()}</span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate title-4 text-ink">{user.name}</span>
+                    <span className="truncate caption-5 text-subtle">{t(`role.${user.role}` as TKey)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      onClose();
+                      await logout();
+                      router.push("/");
+                    }}
+                    className="inline-flex h-11 items-center gap-2 rounded-full px-4 button-sm text-danger transition-colors duration-300 hover:bg-danger/10"
+                  >
+                    <SignOut className="size-4.5" />
+                    {t("nav.logout")}
+                  </button>
+                </div>
+              ) : ready ? (
+                <Link href="/register" onClick={onClose} className="flex h-12 items-center justify-center rounded-full bg-ink button-md text-bg transition-opacity duration-300 hover:opacity-90">
+                  {t("nav.register")}
+                </Link>
+              ) : null}
+            </div>
+          </motion.aside>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -102,103 +203,60 @@ export function Navbar() {
   const { user, ready } = useAuth();
   const pathname = usePathname();
   const [openAt, setOpenAt] = useState<string | null>(null);
-  const open = openAt === pathname;
-  const setOpen = (fn: (o: boolean) => boolean) => setOpenAt(fn(open) ? pathname : null);
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-  }, [open]);
+  const open = openAt === pathname; // closes by itself on navigation
+  const [scrolled, setScrolled] = useState(false);
 
-  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 80);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const overPhoto = pathname === "/" && !scrolled;
 
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-ink focus:px-3 focus:py-2 focus:text-bg">
         {t("nav.skip")}
       </a>
-      <header className="fixed inset-x-0 top-4 z-40 flex justify-center px-4">
-        <nav className="flex w-full max-w-6xl items-center justify-between gap-2 rounded-2xl border border-line/80 bg-surface/75 px-2 py-2 shadow-card backdrop-blur-xl" aria-label="Main">
-          <Link href="/" className="flex items-center gap-2 rounded-xl px-2 py-1" aria-label={t("brand.name")}>
-            <span className="inline-flex size-8 items-center justify-center rounded-xl bg-brand text-white">
-              <Compass className="size-5" weight="bold" />
-            </span>
-            <span className="title-3 font-semibold text-ink">{t("brand.name")}</span>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40">
+        <div className="container-page flex items-center justify-between gap-3 pt-4">
+          <Link href="/" aria-label={t("brand.name")} className={cn(pill(overPhoto), "pointer-events-auto h-12 gap-2.5 pr-4 pl-1.5")}>
+            <span className="inline-flex size-9 items-center justify-center rounded-full bg-brand text-white"><Compass className="size-5" weight="bold" /></span>
+            <span className="title-3 font-semibold">{t("brand.name")}</span>
           </Link>
 
-          <ul className="hidden items-center gap-1 xl:flex">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link
-                  href={l.href}
-                  aria-current={active(l.href) ? "page" : undefined}
-                  className={cn("flex items-center gap-2 rounded-xl px-3 py-2 title-4 transition-colors duration-300 ease-out-soft", active(l.href) ? "bg-surface-2 text-ink" : "text-muted hover:text-ink")}
-                >
-                  <l.icon className={cn("size-4.5", l.color)} weight={active(l.href) ? "fill" : "duotone"} />
-                  {t(l.key)}
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex items-center gap-1">
-            <LanguageToggle className="hidden sm:inline-flex" />
-            <ThemeToggle />
-            {ready && !user && (
-              <div className="hidden items-center gap-1 sm:flex">
-                <ButtonLink href="/login" variant="ghost" size="sm">
-                  {t("nav.login")}
-                </ButtonLink>
-                <ButtonLink href="/register" size="sm">
-                  {t("nav.register")}
-                </ButtonLink>
+          <div className="pointer-events-auto flex items-center gap-2">
+            {user && (
+              <div className={cn(pill(overPhoto), "h-12 px-1")}>
+                <NotificationBell />
               </div>
             )}
-            <NotificationBell />
-            <AccountMenu />
-            <button onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={t("nav.menu")} className="inline-flex size-10 items-center justify-center rounded-xl text-ink hover:bg-surface-2 xl:hidden">
-              <MenuIcon open={open} />
+            {ready && !user && (
+              <Link href="/login" className={cn(pill(overPhoto), "h-12 gap-2 px-5 button-sm hover:opacity-90")}>
+                <SignIn className="size-4.5" weight="bold" />
+                {t("nav.login")}
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setOpenAt(pathname)}
+              aria-expanded={open}
+              aria-haspopup="dialog"
+              aria-label={t("nav.menu")}
+              title={t("nav.menu")}
+              className={cn(pill(overPhoto), "h-12 gap-2 pr-4 pl-1.5 button-sm")}
+            >
+              <span className={cn("inline-flex size-9 items-center justify-center rounded-full", overPhoto ? "bg-white text-neutral-900" : "bg-ink text-bg")}>
+                {user ? <span className="title-4">{user.name.slice(0, 1).toUpperCase()}</span> : <List className="size-4.5" weight="bold" />}
+              </span>
+              <span className="hidden sm:inline">{t("nav.menu")}</span>
             </button>
           </div>
-        </nav>
+        </div>
       </header>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div className="fixed inset-0 z-30 bg-bg/95 px-6 pt-28 pb-10 backdrop-blur-2xl xl:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            <ul className="flex flex-col gap-2">
-              {links.map((l, i) => (
-                <motion.li key={l.href} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i * 0.06, 0.4), duration: 0.5, ease }}>
-                  <Link href={l.href} className="flex items-center gap-4 rounded-2xl px-3 py-3 heading-6 text-ink hover:bg-surface-2">
-                    <l.icon className={cn("size-6", l.color)} weight="duotone" />
-                    {t(l.key)}
-                  </Link>
-                </motion.li>
-              ))}
-            </ul>
-            <motion.div className="mt-8 flex flex-col gap-4" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.36, duration: 0.5, ease }}>
-              <LanguageToggle className="self-start" />
-              {ready && !user && (
-                <div className="grid grid-cols-2 gap-3">
-                  <ButtonLink href="/login" variant="secondary" size="lg">
-                    {t("nav.login")}
-                  </ButtonLink>
-                  <ButtonLink href="/register" size="lg">
-                    {t("nav.register")}
-                  </ButtonLink>
-                </div>
-              )}
-              {user && (
-                <div className="grid grid-cols-3 gap-3">
-                  {personal.map((p) => (
-                    <ButtonLink key={p.href} href={p.href} variant="secondary" className="flex-col py-3" icon={<p.icon className="size-5 text-plan" weight="duotone" />}>
-                      {t(p.key)}
-                    </ButtonLink>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Sidebar open={open} onClose={() => setOpenAt(null)} />
     </>
   );
 }

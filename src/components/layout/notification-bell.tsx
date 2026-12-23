@@ -47,7 +47,7 @@ export function NotificationBell() {
         aria-haspopup="dialog"
         aria-label={unread ? `${t("notif.open")} · ${t("notif.unread", { n: unread })}` : t("notif.open")}
         title={t("notif.title")}
-        className="relative inline-flex size-10 items-center justify-center rounded-xl text-ink transition-colors duration-300 hover:bg-surface-2"
+        className="relative inline-flex size-10 items-center justify-center rounded-full text-current transition-colors duration-300 hover:bg-current/10"
       >
         <Bell className="size-5" weight={unread ? "fill" : "regular"} />
         {unread > 0 && (

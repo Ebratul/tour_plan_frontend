@@ -4,10 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, CaretDown, CaretUp, Camera, DotsSixVertical, FilmStrip, MapPin, Minus, Pause, Play } from "@phosphor-icons/react";
+import { ArrowRight, Compass, CaretDown, CaretUp, Camera, DotsSixVertical, FilmStrip, MapPin, Minus, Pause, Play } from "@phosphor-icons/react";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { PlanForm } from "../plan/plan-form";
 import { ACCENTS, commonsUrl, HERO_REELS, HERO_SLIDES } from "./hero-slides";
 
 const SLIDE_MS = 7000;
@@ -51,7 +50,7 @@ export function Hero() {
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/40 to-black/10" />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/50 to-transparent" />
       <div aria-hidden className="absolute inset-0 -z-10 opacity-35 mix-blend-soft-light transition-[background] duration-1000" style={{ background: `radial-gradient(60% 70% at 15% 80%, ${accent.solid}, transparent 70%)` }} />
-      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-48 bg-gradient-to-t from-bg to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-20 bg-gradient-to-t from-bg to-transparent" />
 
       <Reel bounds={section} />
 
@@ -72,7 +71,6 @@ export function Hero() {
             <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.12, ease }} className="max-w-xl body-3 text-white/85">
               {t("home.subtitle")}
             </motion.p>
-
             {/* Current place */}
             <div className="flex flex-wrap items-center gap-3" aria-live="polite">
               <AnimatePresence mode="wait">
@@ -91,13 +89,21 @@ export function Hero() {
                 <ArrowRight className="size-3.5 transition-transform duration-500 ease-out-soft group-hover:translate-x-1" />
               </Link>
             </div>
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.18, ease }} onFocusCapture={() => setHeld(true)} onBlurCapture={() => setHeld(false)}>
+              <Link
+                href={`/plan?destination=${slide.slug}`}
+                className="group inline-flex h-14 items-center gap-3 rounded-full bg-white pr-6 pl-2 button-md text-neutral-900 shadow-[0_16px_40px_rgb(0_0_0/0.35)] transition-transform duration-500 ease-out-soft hover:-translate-y-0.5"
+              >
+                <span className="inline-flex size-10 items-center justify-center rounded-full text-white transition-colors duration-700" style={{ background: accent.solid }}>
+                  <Compass className="size-5" weight="bold" />
+                </span>
+                {t("home.cta")}
+                <ArrowRight className="size-4 transition-transform duration-500 ease-out-soft group-hover:translate-x-1" />
+              </Link>
+            </motion.div>
+
           </div>
         </div>
-
-        {/* Planner */}
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2, ease }} onFocusCapture={() => setHeld(true)} onBlurCapture={() => setHeld(false)}>
-          <PlanForm className="shadow-[0_24px_64px_rgb(0_0_0/0.35)]" />
-        </motion.div>
 
         {/* Dots on small screens; the side rail takes over from md up */}
         <div className="flex items-center justify-center gap-1.5 md:hidden" role="tablist" aria-label={t("hero.label")}>
