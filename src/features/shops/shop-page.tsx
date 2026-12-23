@@ -9,7 +9,7 @@ import type { Shop } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge, EmptyState, Rating, SectionHeader, Skeleton } from "@/components/ui/misc";
-import { Photo } from "@/components/shared/media";
+import { ZoomPhoto } from "@/components/shared/lightbox";
 import { QueryError } from "@/components/shared/query-state";
 import { MapView } from "@/components/map";
 import { useDetail } from "../queries";
@@ -42,7 +42,7 @@ export function ShopPage({ slug }: { slug: string }) {
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
         <div className="card overflow-hidden p-2">
-          <Photo src={s.images[0]} alt={l(s.name)} tone="shop" className="aspect-[16/10] w-full" />
+          <ZoomPhoto src={s.images[0]} alt={l(s.name)} tone="shop" className="aspect-[16/10] w-full" gallery={s.images.map((src) => ({ src, alt: l(s.name) }))} />
         </div>
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">

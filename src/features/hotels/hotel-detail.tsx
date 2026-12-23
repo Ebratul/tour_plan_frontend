@@ -8,6 +8,7 @@ import type { Hotel, Room } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge, Rating, Reveal, SectionHeader, Skeleton } from "@/components/ui/misc";
 import { Photo } from "@/components/shared/media";
+import { ZoomPhoto } from "@/components/shared/lightbox";
 import { QueryError } from "@/components/shared/query-state";
 import { MapView } from "@/components/map";
 import { useDetail } from "../queries";
@@ -43,7 +44,7 @@ export function HotelDetail({ slug }: { slug: string }) {
         {/* Gallery */}
         <div className="flex flex-col gap-3">
           <div className="card overflow-hidden p-2">
-            <Photo src={images[active]} alt={l(h.name)} tone="stay" className="aspect-[16/10] w-full" />
+            <ZoomPhoto src={images[active]} alt={l(h.name)} tone="stay" className="aspect-[16/10] w-full" gallery={h.images.map((src) => ({ src, alt: l(h.name) }))} />
           </div>
           {images.length > 1 && (
             <div className="flex gap-3 overflow-x-auto pb-1">
@@ -109,7 +110,7 @@ export function HotelDetail({ slug }: { slug: string }) {
           {rooms.map((r, i) => (
             <Reveal key={r.id} delay={Math.min(i * 0.05, 0.3)} className="h-full">
               <article className="card flex h-full flex-col p-2">
-                <Photo src={r.images[0] ?? h.images[0]} alt={l(r.title)} tone="stay" className="aspect-[16/10] w-full" />
+                <ZoomPhoto src={r.images[0] ?? h.images[0]} alt={l(r.title)} tone="stay" className="aspect-[16/10] w-full" gallery={(r.images.length ? r.images : h.images).map((src) => ({ src, alt: l(r.title) }))} />
                 <div className="flex flex-1 flex-col gap-3 px-3 pt-4 pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <h3 className="title-2 text-ink">{l(r.title)}</h3>

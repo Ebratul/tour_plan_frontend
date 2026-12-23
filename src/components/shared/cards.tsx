@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import type { BusTrip, Destination, Dish, Hotel, HomeKitchen, Restaurant } from "@/lib/types";
 import { Badge, Rating } from "../ui/misc";
 import { Photo } from "./media";
+import { ZoomPhoto } from "./lightbox";
 
 function CardShell({ href, children, label }: { href: string; children: React.ReactNode; label: string }) {
   return (
@@ -78,7 +79,11 @@ export function DishCard({ d, onAdd, addLabel }: { d: Dish; onAdd?: () => void; 
   const body = (
     <>
       <div className="relative">
-        <Photo src={d.image} alt={l(d.name)} tone="home" className="aspect-[16/11] w-full" />
+        {onAdd ? (
+          <ZoomPhoto src={d.image} alt={l(d.name)} tone="home" className="aspect-[16/11] w-full" />
+        ) : (
+          <Photo src={d.image} alt={l(d.name)} tone="home" className="aspect-[16/11] w-full" />
+        )}
         <Badge tone="home" className="absolute top-3 left-3 bg-surface/90 backdrop-blur" icon={<CookingPot className="size-3" weight="fill" />}>{t("food.homemade")}</Badge>
       </div>
       <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">

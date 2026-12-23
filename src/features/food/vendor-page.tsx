@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Badge, EmptyState, Rating, SectionHeader, Skeleton } from "@/components/ui/misc";
 import { DishCard } from "@/components/shared/cards";
-import { Photo } from "@/components/shared/media";
+import { ZoomPhoto } from "@/components/shared/lightbox";
 import { QueryError } from "@/components/shared/query-state";
 import { useDetail } from "../queries";
 import { useCart, type Cart, type CartItem } from "../cart/cart";
@@ -48,7 +48,7 @@ export function VendorPage({ type, slug }: { type: "RESTAURANT" | "HOME_KITCHEN"
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
         <div className="card overflow-hidden p-2">
-          <Photo src={v.images[0]} alt={l(v.name)} tone={isKitchen ? "home" : "food"} className="aspect-[16/10] w-full" />
+          <ZoomPhoto src={v.images[0]} alt={l(v.name)} tone={isKitchen ? "home" : "food"} className="aspect-[16/10] w-full" gallery={v.images.map((src) => ({ src, alt: l(v.name) }))} />
         </div>
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-2">
@@ -88,7 +88,7 @@ export function VendorPage({ type, slug }: { type: "RESTAURANT" | "HOME_KITCHEN"
               <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
                 {today.map((m) => (
                   <article key={m.id} className="card flex h-full flex-col p-2">
-                    <Photo src={m.image} alt={l(m.name)} tone="food" className="aspect-[16/11] w-full" />
+                    <ZoomPhoto src={m.image} alt={l(m.name)} tone="food" className="aspect-[16/11] w-full" gallery={today.filter((x) => x.image).map((x) => ({ src: x.image!, alt: l(x.name) }))} />
                     <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">
                       <h3 className="title-2 text-ink">{l(m.name)}</h3>
                       <div className="flex flex-wrap gap-1.5">

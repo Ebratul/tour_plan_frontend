@@ -6,13 +6,18 @@ import { useI18n } from "@/lib/i18n";
 import type { Product, Shop } from "@/lib/types";
 import { Badge, Rating } from "@/components/ui/misc";
 import { Photo } from "@/components/shared/media";
+import { ZoomPhoto } from "@/components/shared/lightbox";
 
 export function ProductCard({ p, onAdd, showShop = true }: { p: Product; onAdd?: () => void; showShop?: boolean }) {
   const { t, l, money } = useI18n();
   const inStock = p.stock > 0;
   const body = (
     <>
-      <Photo src={p.images[0]} alt={l(p.name)} tone="shop" className="aspect-square w-full" />
+      {onAdd || !p.shop ? (
+        <ZoomPhoto src={p.images[0]} alt={l(p.name)} tone="shop" className="aspect-square w-full" gallery={p.images.map((src) => ({ src, alt: l(p.name) }))} />
+      ) : (
+        <Photo src={p.images[0]} alt={l(p.name)} tone="shop" className="aspect-square w-full" />
+      )}
       <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">
         <h3 className="title-3 text-ink">{l(p.name)}</h3>
         {showShop && p.shop && <p className="caption-2 text-muted">{l(p.shop.name)}</p>}

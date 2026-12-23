@@ -7,7 +7,8 @@ import type { Destination } from "@/lib/types";
 import { ButtonLink } from "@/components/ui/button";
 import { Badge, EmptyState, Reveal, SectionHeader, Skeleton } from "@/components/ui/misc";
 import { HotelCard, KitchenCard, RestaurantCard } from "@/components/shared/cards";
-import { Photo } from "@/components/shared/media";
+import { ZoomPhoto } from "@/components/shared/lightbox";
+import type { Localized } from "@/lib/utils";
 import { QueryError } from "@/components/shared/query-state";
 import { MapView, type MapPoint } from "@/components/map";
 import { useDetail } from "../queries";
@@ -25,6 +26,14 @@ export function DestinationDetail({ slug }: { slug: string }) {
     );
   if (q.error || !q.data) return <div className="container-page pt-32"><QueryError error={q.error} onRetry={() => q.refetch()} /></div>;
   const d = q.data;
+  const pics = (items: { image?: string | null; name: Localized }[] = []) => items.filter((x) => x.image).map((x) => ({ src: x.image!, alt: l(x.name) }));
+  const attractionPhotos = pics(d.attractions);
+  const foodPhotos = pics(d.famousFoods);
+  const placePhotos = [
+    ...(d.coverImage ? [{ src: d.coverImage, alt: l(d.name) }] : []),
+    ...(d.gallery ?? []).map((src) => ({ src, alt: l(d.name) })),
+    ...attractionPhotos,
+  ];
 
   const points: MapPoint[] = [
     ...(d.attractions ?? []).map((a) => ({ id: a.id, lat: a.lat, lng: a.lng, label: l(a.name), color: "#0b84d6" })),
@@ -39,9 +48,9 @@ export function DestinationDetail({ slug }: { slug: string }) {
           {t("nav.destinations")}
         </Link>
         <div className="relative overflow-hidden rounded-[2rem]">
-          <Photo src={d.coverImage} alt={l(d.name)} tone="place" rounded="rounded-[2rem]" className="aspect-[4/3] w-full sm:aspect-[21/9]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden />
-          <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 p-6 sm:p-10">
+          <ZoomPhoto src={d.coverImage} alt={l(d.name)} tone="place" rounded="rounded-[2rem]" className="aspect-[4/3] w-full sm:aspect-[21/9]" gallery={placePhotos} />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" aria-hidden />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-3 p-6 sm:p-10">
             {d.district && (
               <span className="inline-flex w-fit items-center gap-1 rounded-full bg-white/20 px-3 py-1 caption-3 text-white backdrop-blur">
                 <MapPin className="size-3.5" weight="fill" />
@@ -79,7 +88,7 @@ export function DestinationDetail({ slug }: { slug: string }) {
             {d.attractions.map((a, i) => (
               <Reveal key={a.id} delay={Math.min(i * 0.05, 0.3)} className="h-full">
                 <article className="card flex h-full flex-col p-2">
-                  <Photo src={a.image} alt={l(a.name)} tone="place" className="aspect-[16/11] w-full" />
+                  <ZoomPhoto src={a.image} alt={l(a.name)} tone="place" className="aspect-[16/11] w-full" gallery={attractionPhotos} />
                   <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">
                     <h3 className="title-2 text-ink">{l(a.name)}</h3>
                     <p className="line-clamp-3 body-6 text-muted">{l(a.description)}</p>
@@ -104,7 +113,7 @@ export function DestinationDetail({ slug }: { slug: string }) {
             {d.famousFoods.map((f, i) => (
               <Reveal key={f.id} delay={Math.min(i * 0.05, 0.3)} className="h-full">
                 <article className="card flex h-full flex-col p-2">
-                  <Photo src={f.image} alt={l(f.name)} tone="food" className="aspect-[16/11] w-full" />
+                  <ZoomPhoto src={f.image} alt={l(f.name)} tone="food" className="aspect-[16/11] w-full" gallery={foodPhotos} />
                   <div className="flex flex-1 flex-col gap-2 px-3 pt-4 pb-3">
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="title-2 text-ink">{l(f.name)}</h3>

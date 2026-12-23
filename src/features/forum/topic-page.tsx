@@ -24,7 +24,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/field";
 import { Skeleton } from "@/components/ui/misc";
-import { Photo } from "@/components/shared/media";
+import { ZoomPhoto } from "@/components/shared/lightbox";
 import { QueryError } from "@/components/shared/query-state";
 import { useDetail } from "../queries";
 import { Avatar, KindBadge, PinnedMark, SpotsLeft, TripDates } from "./parts";
@@ -132,7 +132,7 @@ export function TopicPage({ id }: { id: string }) {
         <div className="flex min-w-0 flex-col gap-6">
           <article className="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
             {d.kind === "STORY" && d.destination?.coverImage && (
-              <Photo
+              <ZoomPhoto
                 src={d.destination.coverImage}
                 alt={l(d.destination.name)}
                 rounded="rounded-none"
