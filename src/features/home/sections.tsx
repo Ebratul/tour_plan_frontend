@@ -93,6 +93,7 @@ export function TrendingDestinations({ items, loading }: { items: Destination[];
           <ViewAll href="/destinations" />
         </div>
       </Reveal>
+      <div className="container-page">
       <div
         ref={row}
         onMouseEnter={pause}
@@ -101,7 +102,7 @@ export function TrendingDestinations({ items, loading }: { items: Destination[];
         onTouchEnd={() => { holdUntil.current = performance.now() + 2500; resume(); }}
         onFocusCapture={pause}
         onBlurCapture={resume}
-        className="no-scrollbar flex gap-4 overflow-x-auto px-[max(1rem,calc((100vw_-_80rem)/2_+_2rem))] pt-2 pb-8 sm:gap-6 [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
+        className="no-scrollbar flex gap-4 overflow-x-auto pt-2 pb-8 sm:gap-6 [mask-image:linear-gradient(to_right,transparent,black_3%,black_97%,transparent)]"
       >
         {loading
           ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="aspect-[3/4] w-60 shrink-0 rounded-2xl" />)
@@ -121,6 +122,7 @@ export function TrendingDestinations({ items, loading }: { items: Destination[];
                 </motion.div>
               );
             })}
+      </div>
       </div>
       <Arrows onPrev={() => scroll(-1)} onNext={() => scroll(1)} />
     </section>
