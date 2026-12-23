@@ -78,3 +78,22 @@ export type PaymentStatus = "PENDING" | "PAID" | "FAILED" | "CANCELLED" | "REFUN
 export type PaymentGateway = "BKASH" | "SSLCOMMERZ" | "DEMO";
 export interface Payment { id: string; purpose: PaymentPurpose; refId: string; amount: number; provider: string; method: string; txnId: string; gatewayTxnId: string | null; failureReason: string | null; status: PaymentStatus; paidAt: string | null; createdAt: string }
 export interface AppNotification { id: string; type: string; title: Localized; body: Localized; href: string | null; readAt: string | null; createdAt: string }
+
+export type ForumKind = "QUESTION" | "TRIP";
+export type ForumStatus = "OPEN" | "CLOSED" | "HIDDEN";
+export interface Person { id: string; name: string; avatarUrl: string | null }
+export interface ForumReply { id: string; topicId: string; userId: string; body: string; createdAt: string; user: Person }
+export interface ForumTopic {
+  id: string; userId: string; kind: ForumKind; title: string; body: string; status: ForumStatus; isPinned: boolean;
+  destinationId: string | null; startDate: string | null; endDate: string | null; spots: number | null; budgetPerPerson: number | null;
+  replyCount: number; memberCount: number; lastPostAt: string; createdAt: string;
+  user: Person;
+  destination: { id: string; slug: string; name: Localized; coverImage: string | null } | null;
+  replies: (Pick<ForumReply, "createdAt"> & Partial<ForumReply> & { user: Pick<Person, "id" | "name"> })[];
+}
+export interface ForumTopicDetail extends Omit<ForumTopic, "replies"> {
+  replies: ForumReply[];
+  members: { id: string; userId: string; createdAt: string; user: Person }[];
+  joined: boolean;
+}
+export interface ForumTop { id: string; title: string; kind: ForumKind; replyCount: number; memberCount: number; spots: number | null }

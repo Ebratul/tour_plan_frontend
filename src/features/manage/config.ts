@@ -326,6 +326,20 @@ export const RESOURCES: Resource[] = [
     fields: [],
   },
   {
+    slug: "forum-topics", path: "/forum-topics", title: L("Forum topics", "ফোরামের বিষয়"), tone: "plan", icon: "chat", group: "trips", scoped: true, edit: true, remove: true, statuses: ["OPEN", "CLOSED", "HIDDEN"],
+    columns: [{ key: "title", label: L("Topic", "বিষয়") }, { key: "user.name", label: L("By", "লিখেছেন") }, { key: "kind", label: L("Type", "ধরন"), type: "status" }, { key: "replyCount", label: L("Replies", "উত্তর") }, { key: "isPinned", label: L("Pinned", "পিন"), type: "boolean" }, statusCol, { key: "lastPostAt", label: L("Last post", "শেষ পোস্ট"), type: "datetime" }],
+    fields: [
+      { key: "title", label: L("Title", "শিরোনাম"), type: "text", required: true, full: true },
+      { key: "body", label: L("Details", "বিস্তারিত"), type: "textarea", required: true, full: true },
+      { key: "isPinned", label: L("Pin to top", "উপরে পিন করুন"), type: "boolean" },
+    ],
+  },
+  {
+    slug: "forum-replies", path: "/forum-replies", title: L("Forum replies", "ফোরামের উত্তর"), tone: "plan", icon: "chat", group: "trips", scoped: true, edit: true, remove: true,
+    columns: [{ key: "user.name", label: L("By", "লিখেছেন") }, { key: "topic.title", label: L("Topic", "বিষয়") }, { key: "body", label: L("Reply", "উত্তর") }, createdCol],
+    fields: [{ key: "body", label: L("Reply", "উত্তর"), type: "textarea", required: true, full: true }],
+  },
+  {
     slug: "travel-marks", path: "/travel-map", title: L("Travel marks", "ভ্রমণ চিহ্ন"), tone: "place", icon: "globe", group: "trips", remove: true,
     columns: [{ key: "user.name", label: L("Traveller", "ভ্রমণকারী") }, { key: "district.name", label: L("District", "জেলা"), type: "localized" }, { key: "district.division", label: L("Division", "বিভাগ") }, statusCol, { key: "updatedAt", label: L("Updated", "আপডেট"), type: "date" }],
     fields: [],
